@@ -8,6 +8,13 @@ const $=s=>document.querySelector(s);
 const INT=[0,1,3,7,14,30,60];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const len=s=>[...s.replace(/\s/g,'')].length;
+const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+learn:'<path d="M12 6.5C10.3 5 7.8 4.5 4 4.6v13.8c3.8-.1 6.3.4 8 1.9 1.7-1.5 4.2-2 8-1.9V4.6c-3.8-.1-6.3.4-8 1.9z"/><path d="M12 6.5v13.8"/>',
+quiz:'<circle cx="8" cy="12" r="4.3"/><path d="m14.5 7.7 6 8.6m0-8.6-6 8.6"/>',
+cards:'<rect x="3" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/>',
+write:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+document.querySelectorAll('#tabs a').forEach(a=>a.insertAdjacentHTML('afterbegin',svg(a.getAttribute('href').slice(1))));
 
 /* ========= 状態 ========= */
 let S={it:{},mins:{},cnt:{},ok:{},goal:30,gt:0};
@@ -59,6 +66,9 @@ function renderHome(){
     <div class="goalnum"><b>${done}</b><span>/ ${goal}問</span><em>${done>=goal?'達成！':'あと'+(goal-done)+'問'}</em></div>
     <div class="bar" style="margin-bottom:12px"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>
     <button class="btn" id="goauto" style="width:100%;min-height:52px;font-size:17px">おまかせ出題で始める</button>`;
+  const dq=Q.filter(q=>isDue(q[0])).length,dc=[...CL,...N].filter(x=>isDue(x[0])).length;
+  $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0]]
+    .map(([k,t,sub,d])=>`<a href="#${k}"><span class="ic">${svg(k)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span>${d?`<span class="badge">復習 ${d}</span>`:''}</a>`).join('');
   const due=ALLITEMS().filter(x=>isDue(x[0])).length;
   $('#stats').innerHTML=`<div><b>${done}</b><span class="sm mut">今日解いた数</span></div><div><b>${due}</b><span class="sm mut">復習待ち</span></div><div><b>${streak()}</b><span class="sm mut">連続日数</span></div>`;
   /* 週間 */
@@ -135,8 +145,7 @@ function renderQ(){
     <div class="row">${sess.again?'<button class="btn" id="qagain">もう1セット</button>':''}<button id="qback">メニューに戻る</button></div>`;return}
   const q=sess.list[sess.i];
   el.innerHTML=`<div class="sess" style="margin-top:18px"><span class="sm mut">${sess.i+1} / ${sess.list.length}</span><div class="bar"><i style="width:${sess.i/sess.list.length*100}%"></i></div></div>
-  <div class="sm mut" style="margin-top:10px">${SUB[q[1]]}・${esc(q[2])}</div>
-  <p class="q">${esc(q[3])}</p>
+  <div class="card qcard"><div class="sm mut">${SUB[q[1]]}・${esc(q[2])}</div><p class="q">${esc(q[3])}</p></div>
   <div class="ox"><button data-a="1" aria-label="正しい">○</button><button data-a="0" aria-label="誤り">×</button></div><div id="qres"></div>
   <div class="row" style="margin-top:16px"><button id="qback">中断する</button></div>`;
 }
@@ -146,7 +155,7 @@ $('#qplay').addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]'),q=sess&&sess.list[sess.i];
   if(a&&sess.ans===null){const ok=+a.dataset.a===q[4];sess.ans=ok;ok?sess.ok++:sess.ng++;grade(q[0],ok);
     document.querySelectorAll('.ox button').forEach(b=>{b.disabled=true;if(+b.dataset.a===q[4])b.style.borderColor='var(--ok)'});
-    $('#qres').innerHTML=`<div class="verdict ${ok?'v-ok':'v-ng'}">${ok?'正解':'不正解'}　答えは${q[4]?'○':'×'}</div><p style="margin:4px 0">${esc(q[5])}</p><span class="ref">${esc(q[6])}</span>
+    $('#qres').innerHTML=`<div class="card soft expl"><div class="verdict ${ok?'v-ok':'v-ng'}">${ok?'正解':'不正解'}　答えは${q[4]?'○':'×'}</div><p style="margin:4px 0">${esc(q[5])}</p><span class="ref">${esc(q[6])}</span></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="qnext">次へ</button>${aiOn?'<button id="qai">AIにくわしく聞く</button>':''}</div><div id="qaiout"></div>`;
     $('#qnext').focus();return}
   if(e.target.closest('#qnext')){sess.i++;sess.ans=null;renderQ();return}
@@ -199,7 +208,7 @@ $('#cplay').addEventListener('click',e=>{
 function renderWMenu(){$('#wlist').innerHTML=W.map(w=>{const it=S.it[w[0]];return `<button class="card" style="display:block;width:100%;text-align:left" data-w="${w[0]}"><div class="row" style="justify-content:space-between"><span class="sm mut">${SUB[w[1]]}</span><span class="sm mut">${it?'練習 '+(it.r+it.w)+'回':'未練習'}</span></div><div style="margin-top:4px">${esc(w[2])}</div></button>`}).join('')}
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=W.find(x=>x[0]===b.dataset.w);
   $('#wmenu').hidden=true;$('#wplay').hidden=false;
-  $('#wplay').innerHTML=`<div class="sm mut" style="margin-top:18px">${SUB[w[1]]}・記述式</div><p class="q">${esc(w[2])}</p>
+  $('#wplay').innerHTML=`<div class="card qcard"><div class="sm mut">${SUB[w[1]]}・記述式</div><p class="q">${esc(w[2])}</p></div>
   <label for="wans" class="sm mut">あなたの答え（<span id="wlen">0</span>字／目安40字・45字以内）</label>
   <textarea id="wans" placeholder="ここに書く"></textarea>
   <div class="row" style="margin-top:12px"><button class="btn" id="wgo">採点する</button><button id="wback">一覧に戻る</button></div><div id="wres"></div>`;
@@ -225,6 +234,7 @@ $('#wplay').addEventListener('click',async e=>{
 /* ========= ルーティング ========= */
 const VIEWS=['home','learn','quiz','cards','write'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+  document.body.dataset.view=v;
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
   if(v==='home')renderHome();if(v==='quiz'&&!sess)renderQMenu();if(v==='cards'&&!csess)renderCMenu();if(v==='write')renderWMenu();
@@ -277,3 +287,27 @@ $('#synccard').addEventListener('click',async e=>{
   }catch(e){setSync('この端末に保存中')}
 })();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+
+/* ========= デザイン切り替え ========= */
+const SKINS={
+  smart:{n:'スマート',d:'白×青のカード型。問題集アプリの定番スタイルで、いちばん見やすい',tc:'#ffffff',pv:['#f3f5f9','linear-gradient(135deg,#1d4ed8,#60a5fa)','#fff','#fff','transparent','#2563eb','#2563eb','#fff','"Zen Kaku Gothic New"','10px']},
+  pop:{n:'ポップ',d:'ゲーム感覚。立体ボタンと連続記録で、毎日続けたくなる',tc:'#58cc02',pv:['#ffffff','#58cc02','#fff','#fff','#e5e5e5','#58cc02','#58cc02','#fff','"M PLUS Rounded 1c"','12px']},
+  night:{n:'ナイト',d:'黒×グラデーション。夜の勉強でも目が疲れにくい',tc:'#0a0c11',pv:['#0a0c11','#131720','#a99cff','#131720','#222838','linear-gradient(90deg,#8b7bff,#2dd4bf)','linear-gradient(135deg,#8b7bff,#2dd4bf)','#fff','Outfit','10px']},
+  note:{n:'ノート',d:'方眼ノートと赤シート。紙の問題集で勉強している雰囲気',tc:'#1e3a66',pv:['#f4eee1','#1e3a66','#fdf8ec','#fffdf6','#e0d5bf','#c0392b','#1e3a66','#fdf8ec','"Shippori Mincho"','3px']},
+  mono:{n:'ミニマル',d:'白黒と大きな数字だけ。装飾を削って集中する',tc:'#ffffff',pv:['#ffffff','#ffffff','#0f0f10','#fff','#ebebeb','#0e9f8e','#0f0f10','#fff','Outfit','999px']}
+};
+function applySkin(k){if(!SKINS[k])k='smart';document.documentElement.dataset.skin=k;
+  try{localStorage.setItem('gyosei-skin',k)}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=SKINS[k].tc}
+applySkin(document.documentElement.dataset.skin);
+function renderSkins(){const cur=document.documentElement.dataset.skin;
+  $('#skinlist').innerHTML=Object.entries(SKINS).map(([k,o])=>{const[pg,hd,hi,cd,cb,br,bt,bi,ff,rd]=o.pv;
+    return `<button class="skinopt" data-skinset="${k}" aria-pressed="${cur===k}"><span class="pv" style="background:${pg};font-family:${ff}" aria-hidden="true">
+      <span class="pvh" style="background:${hd};color:${hi};border-radius:${rd==='999px'?'7px':rd}">337<small>日</small></span>
+      <span class="pvc" style="background:${cd};border:1px solid ${cb};border-radius:${rd==='999px'?'7px':rd}"><i style="background:${br};width:70%"></i><i style="background:${cb==='transparent'?'#e3e7ef':cb};width:45%"></i></span>
+      <span class="pvb" style="background:${bt};color:${bi};border-radius:${rd}">はじめる</span></span>
+      <span><b>${o.n}</b><small>${o.d}</small></span><span class="chk" aria-hidden="true">✓</span></button>`}).join('')}
+$('#skinbtn').addEventListener('click',()=>{renderSkins();$('#skinsheet').showModal()});
+$('#skinsheet').addEventListener('click',e=>{
+  const b=e.target.closest('[data-skinset]');if(b){applySkin(b.dataset.skinset);renderSkins();return}
+  if(e.target.id==='skinsheet'||e.target.closest('#skinclose'))$('#skinsheet').close()});

@@ -1,0 +1,213 @@
+/* 5つのデザイン。:root[data-skin=〜] で切り替え（app.js の SKINS と対応） */
+/* ---------- smart ---------- */
+:root[data-skin=smart]{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#161b26;--mut:#687083;--line:#e6e9f0;--soft:#eef2f8;--acc:#2563eb;--accbg:#2563eb;--ok:#12a150;--ng:#e5484d;--s-perfect:#2563eb;--s-ok:#12a150;--s-unsure:#f5a524;--s-redo:#e5484d;--s-new:#e3e7ef}
+:root[data-skin=smart] header{background:#fff;color:var(--ink);padding:12px 0 6px}
+:root[data-skin=smart] header .logo{background:#2563eb;color:#fff}
+:root[data-skin=smart] header .cd{background:linear-gradient(135deg,#1d4ed8,#3b82f6 55%,#60a5fa);color:#fff;border-radius:22px;padding:16px 20px;margin-bottom:6px;box-shadow:0 14px 28px -14px rgba(37,99,235,.8)}
+:root[data-skin=smart] header .num{font-size:58px}
+:root[data-skin=smart] .card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -10px rgba(16,24,40,.12)}
+:root[data-skin=smart] .card.soft{background:#eaf1ff;box-shadow:none}
+:root[data-skin=smart] #phase h3{color:#1d4ed8}
+:root[data-skin=smart] h2{font-size:18px;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+:root[data-skin=smart] h2::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--acc)}
+:root[data-skin=smart] :where(button:not(.skinbtn,.blank,.skinopt)){border-color:var(--line);border-radius:14px;background:#fff}
+:root[data-skin=smart] .btn{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.8)}
+:root[data-skin=smart] .stats div{background:#fff;text-align:center;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -10px rgba(16,24,40,.12)}
+:root[data-skin=smart] .stats b{color:var(--acc)}
+:root[data-skin=smart] .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-skin=smart] nav.tabs{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-skin=smart] .ox button[data-a]{background:#fff;border:2px solid var(--line);font-size:40px;box-shadow:0 6px 16px -8px rgba(16,24,40,.25)}
+:root[data-skin=smart] .ox button[data-a="1"]{color:#2563eb}:root[data-skin=smart] .ox button[data-a="0"]{color:#e5484d}
+:root[data-skin=smart] .quick a{border:0;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -10px rgba(16,24,40,.12)}
+:root[data-skin=smart] .quick a:nth-child(2) .ic{background:#e6f6ee;color:#12a150}
+:root[data-skin=smart] .quick a:nth-child(3) .ic{background:#fff3e0;color:#ea7a00}
+:root[data-skin=smart] .quick a:nth-child(4) .ic{background:#f1ebff;color:#7c3aed}
+:root[data-skin=smart] .verdict{font-size:22px}
+:root[data-skin=smart] .card.expl{background:#fff;border-left:5px solid var(--acc);box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -10px rgba(16,24,40,.12)}
+:root[data-skin=smart] .blank{border-radius:10px}
+/* ---------- pop ---------- */
+:root[data-skin=pop]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#3c3c3c;--mut:#7a7a7a;--line:#e5e5e5;--soft:#f4f4f4;--acc:#58cc02;--accbg:#58cc02;--ok:#58a700;--ng:#ea2b2b;--s-perfect:#1cb0f6;--s-ok:#58cc02;--s-unsure:#ffc800;--s-redo:#ff4b4b;--s-new:#e5e5e5}
+:root[data-skin=pop] body{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif;font-weight:500}
+:root[data-skin=pop] h1,:root[data-skin=pop] h2,:root[data-skin=pop] h3,:root[data-skin=pop] b,:root[data-skin=pop] .verdict{font-weight:800}
+:root[data-skin=pop] header{background:#58cc02;color:#fff;border-radius:0 0 30px 30px;padding:14px 0 24px}
+:root[data-skin=pop] header .logo{background:#fff;color:#58cc02;border-radius:11px}
+:root[data-skin=pop] header .num{font-size:78px;font-weight:800;text-shadow:0 5px 0 #46a302}
+:root[data-skin=pop] .skinbtn{background:rgba(255,255,255,.22);border:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+:root[data-skin=pop] .card{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px}
+:root[data-skin=pop] .card.soft{background:#fff8e1;border-color:#ffe08a}
+:root[data-skin=pop] #phase h3{color:#cc7a00}
+:root[data-skin=pop] h2{font-size:22px}
+:root[data-skin=pop] :where(button:not(.skinbtn,.blank,.skinopt)){border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:#fff;font-weight:800;transition:transform .06s}
+:root[data-skin=pop] :where(button:not(.skinbtn,.blank,.skinopt)):active{transform:translateY(2px);border-bottom-width:2px}
+:root[data-skin=pop] .btn{background:#58cc02;border-color:#46a302;color:#fff;letter-spacing:.05em}
+:root[data-skin=pop] .ox button[data-a]{font-size:50px;min-height:100px;border-radius:22px;color:#fff}
+:root[data-skin=pop] .ox button[data-a="1"]{background:#1cb0f6;border-color:#1899d6}
+:root[data-skin=pop] .ox button[data-a="0"]{background:#ff4b4b;border-color:#ea2b2b}
+:root[data-skin=pop] .ox button[data-k="0"]{background:#fff;color:var(--ink);border-color:var(--line)}
+:root[data-skin=pop] .bar{height:16px;background:#e5e5e5}
+:root[data-skin=pop] .bar i{background:#58cc02;box-shadow:inset 0 4px 0 rgba(255,255,255,.3)}
+:root[data-skin=pop] .stk{height:14px}
+:root[data-skin=pop] .stats div{background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;text-align:center}
+:root[data-skin=pop] .stats div:nth-child(1) b{color:#58cc02}:root[data-skin=pop] .stats div:nth-child(2) b{color:#1cb0f6}:root[data-skin=pop] .stats div:nth-child(3) b{color:#ff9600}
+:root[data-skin=pop] .stats div:nth-child(3) b::before{content:"🔥";font-size:.75em;margin-right:2px}
+:root[data-skin=pop] .goalnum b{color:#58cc02;font-size:54px}
+:root[data-skin=pop] .goalnum em{color:#ff9600}
+:root[data-skin=pop] .chips button[aria-pressed=true]{background:#ddf4ff;border-color:#84d8ff;color:#1899d6}
+:root[data-skin=pop] nav.tabs{border-top:2px solid var(--line)}
+:root[data-skin=pop] nav.tabs a{color:#afafaf}
+:root[data-skin=pop] nav.tabs a svg{width:26px;height:26px;padding:5px;border-radius:13px;border:2px solid transparent;box-sizing:content-box;stroke-width:2.4}
+:root[data-skin=pop] nav.tabs a[aria-current]{color:#1cb0f6}
+:root[data-skin=pop] nav.tabs a[aria-current] svg{background:#ddf4ff;border-color:#84d8ff}
+:root[data-skin=pop] .quick a{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;align-items:center;text-align:center}
+:root[data-skin=pop] .quick .ic{width:52px;height:52px;border-radius:50%;color:#fff;background:#58cc02;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+:root[data-skin=pop] .quick a:nth-child(2) .ic{background:#1cb0f6}:root[data-skin=pop] .quick a:nth-child(3) .ic{background:#ff9600}:root[data-skin=pop] .quick a:nth-child(4) .ic{background:#ce82ff}
+:root[data-skin=pop] .quick .badge{background:#ff4b4b}
+:root[data-skin=pop] .card.expl{border-width:0;border-radius:18px}
+:root[data-skin=pop] .card.expl:has(.v-ok){background:#d7ffb8}:root[data-skin=pop] .card.expl:has(.v-ng){background:#ffdfe0}
+:root[data-skin=pop] .v-ok{color:#58a700}:root[data-skin=pop] .v-ng{color:#ea2b2b}
+:root[data-skin=pop] .wk .col{border-radius:10px 10px 6px 6px}:root[data-skin=pop] .wk .col i{background:#58cc02}
+:root[data-skin=pop] .blank{border-radius:14px}:root[data-skin=pop] .blank:not(.on){border-color:#84d8ff;background:#ddf4ff;color:#1899d6}
+:root[data-skin=pop] .blank.on{background:#d7ffb8;border:2px solid #58cc02;color:#58a700}
+:root[data-skin=pop] .step.now{background:#fff8e1}
+/* ---------- night ---------- */
+:root[data-skin=night]{color-scheme:dark;--bg:#0a0c11;--card:#131720;--ink:#e9ecf3;--mut:#8a93a8;--line:#232938;--soft:#1a1f2b;--acc:#8b7bff;--accbg:#8b7bff;--ok:#34d399;--ng:#fb7185;--s-perfect:#8b7bff;--s-ok:#34d399;--s-unsure:#fbbf24;--s-redo:#fb7185;--s-new:#262c3b}
+:root[data-skin=night] body{background:radial-gradient(900px 520px at 100% -8%,rgba(139,123,255,.20),transparent 60%),radial-gradient(700px 480px at -25% 12%,rgba(45,212,191,.10),transparent 60%),var(--bg);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+:root[data-skin=night] header{background:transparent;color:var(--ink);padding:14px 0 6px}
+:root[data-skin=night] header .logo{background:linear-gradient(135deg,#8b7bff,#2dd4bf);color:#0a0c11}
+:root[data-skin=night] header .cd{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:24px;padding:18px 20px}
+:root[data-skin=night] header .cdl{color:#2dd4bf;opacity:1;letter-spacing:.06em}
+:root[data-skin=night] header .num{font-family:Outfit,sans-serif;font-size:72px;font-weight:700;letter-spacing:-.03em;background:linear-gradient(135deg,#d6ccff,#8b7bff 45%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-skin=night] header .num::after{font-family:"Zen Kaku Gothic New";font-size:20px}
+:root[data-skin=night] .stats b,:root[data-skin=night] .goalnum b,:root[data-skin=night] .wk span,:root[data-skin=night] #hrs{font-family:Outfit,"Zen Kaku Gothic New",sans-serif}
+:root[data-skin=night] .card{background:rgba(19,23,32,.88);border:1px solid var(--line);border-radius:20px}
+:root[data-skin=night] .card.soft{background:linear-gradient(135deg,rgba(139,123,255,.16),rgba(45,212,191,.07));border:1px solid rgba(139,123,255,.28)}
+:root[data-skin=night] #phase h3{color:#c4b8ff}
+:root[data-skin=night] h2{font-size:19px}
+:root[data-skin=night] :where(button:not(.skinbtn,.blank,.skinopt)){background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:14px}
+:root[data-skin=night] .btn{background:linear-gradient(135deg,#8b7bff,#6d5cf5 50%,#2dd4bf);border:0;color:#fff;box-shadow:0 10px 28px -10px rgba(139,123,255,.85)}
+:root[data-skin=night] .bar{background:#1d2230}:root[data-skin=night] .bar i{background:linear-gradient(90deg,#8b7bff,#2dd4bf)}
+:root[data-skin=night] .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px}
+:root[data-skin=night] .stats b{background:linear-gradient(135deg,#d6ccff,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:30px}
+:root[data-skin=night] .goalnum b{font-size:56px}
+:root[data-skin=night] .goalnum em{color:#2dd4bf}
+:root[data-skin=night] .chips button[aria-pressed=true]{background:#8b7bff;border-color:#8b7bff;color:#fff}
+:root[data-skin=night] nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:24px;padding-bottom:0;background:rgba(19,23,32,.78);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+:root[data-skin=night] nav.tabs a{min-height:62px;color:#6b7489}
+:root[data-skin=night] nav.tabs a[aria-current]{color:#2dd4bf}
+:root[data-skin=night] nav.tabs a[aria-current] svg{filter:drop-shadow(0 0 8px rgba(45,212,191,.7))}
+:root[data-skin=night] .ox button[data-a]{background:var(--card);border:1px solid var(--line);font-size:42px;border-radius:20px}
+:root[data-skin=night] .ox button[data-a="1"]{color:#a99cff}:root[data-skin=night] .ox button[data-a="0"]{color:#fb7185}
+:root[data-skin=night] .wk .col{background:#1d2230}:root[data-skin=night] .wk .col i{background:linear-gradient(180deg,#2dd4bf,#8b7bff)}
+:root[data-skin=night] .wk .today{color:#2dd4bf}
+:root[data-skin=night] mark{background:rgba(139,123,255,.32)}
+:root[data-skin=night] .step{border-top-color:var(--line)}:root[data-skin=night] .step.now{background:rgba(139,123,255,.12)}:root[data-skin=night] .step .m{color:#a99cff}
+:root[data-skin=night] .quick a{background:var(--card);border:1px solid var(--line);border-radius:18px}
+:root[data-skin=night] .quick .ic{background:rgba(139,123,255,.16);color:#b3a8ff}
+:root[data-skin=night] .quick a:nth-child(2) .ic{background:rgba(45,212,191,.14);color:#2dd4bf}
+:root[data-skin=night] .quick a:nth-child(3) .ic{background:rgba(251,191,36,.14);color:#fbbf24}
+:root[data-skin=night] .quick a:nth-child(4) .ic{background:rgba(251,113,133,.14);color:#fb7185}
+:root[data-skin=night] .card.expl{border-left:3px solid #8b7bff}
+:root[data-skin=night] .blank:not(.on){background:#1d2230;border-color:#3a4256;color:#8a93a8}
+:root[data-skin=night] textarea,:root[data-skin=night] #codein{background:var(--soft)!important}
+:root[data-skin=night] .ai{background:#1a1f2b}
+:root[data-skin=night] dialog.sheet{background:#131720}
+/* ---------- note ---------- */
+:root[data-skin=note]{color-scheme:light;--bg:#f4eee1;--card:#fffdf6;--ink:#2a2723;--mut:#776f62;--line:#e0d5bf;--soft:#f3ecdc;--acc:#c0392b;--accbg:#1e3a66;--ok:#2f6f45;--ng:#c0392b;--s-perfect:#1e3a66;--s-ok:#2f6f45;--s-unsure:#d39b1d;--s-redo:#c0392b;--s-new:#e6dcc7}
+:root[data-skin=note] body{background-color:var(--bg);background-image:radial-gradient(rgba(120,100,60,.07) 1px,transparent 1px);background-size:4px 4px}
+:root[data-skin=note] h1,:root[data-skin=note] h2,:root[data-skin=note] h3,:root[data-skin=note] .q,:root[data-skin=note] .lesson summary,:root[data-skin=note] .verdict,:root[data-skin=note] .goalnum b,:root[data-skin=note] .stats b,:root[data-skin=note] .flip{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800}
+:root[data-skin=note] header{background:#1e3a66;color:#fdf8ec;padding:14px 0 22px;box-shadow:inset 0 -6px 0 #c9a54a}
+:root[data-skin=note] header .logo{background:#c0392b;color:#fff;border-radius:50%;font-family:"Shippori Mincho",serif;box-shadow:0 0 0 2px #fdf8ec inset}
+:root[data-skin=note] header .num{font-family:"Shippori Mincho",serif;font-size:72px;font-weight:800}
+:root[data-skin=note] header .num::after{font-family:"Shippori Mincho",serif}
+:root[data-skin=note] header .cd{border-top:1px solid rgba(253,248,236,.25);padding-top:12px}
+:root[data-skin=note] .skinbtn{border-radius:6px}
+:root[data-skin=note] .card{background-color:var(--card);background-image:linear-gradient(rgba(30,58,102,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(30,58,102,.055) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:4px;box-shadow:2px 3px 0 rgba(90,70,30,.08)}
+:root[data-skin=note] .card.soft{background-image:none;background-color:#fff6d4;border:1px solid #ecd98c}
+:root[data-skin=note] #phase{transform:rotate(-.6deg);box-shadow:3px 5px 0 rgba(90,70,30,.12);border-top:10px solid #f3e08d}
+:root[data-skin=note] #phase h3{color:#1e3a66}
+:root[data-skin=note] h2{font-size:21px;border-bottom:2px solid var(--ink);padding-bottom:6px;display:flex;gap:8px;align-items:baseline}
+:root[data-skin=note] h2::before{content:"◆";color:var(--acc);font-size:13px}
+:root[data-skin=note] :where(button:not(.skinbtn,.blank,.skinopt)){background:#fffdf6;border:1px solid #c9bb9a;border-radius:5px}
+:root[data-skin=note] .btn{background:#1e3a66;border-color:#1e3a66;color:#fdf8ec;letter-spacing:.06em}
+:root[data-skin=note] .bar{background:#ebe2cf;border-radius:2px;height:8px}:root[data-skin=note] .bar i{background:#c0392b;border-radius:2px}
+:root[data-skin=note] .stk{border-radius:2px}
+:root[data-skin=note] .stats div{background:#fffdf6;border:1px solid var(--line);border-radius:4px;text-align:center;box-shadow:2px 3px 0 rgba(90,70,30,.06)}
+:root[data-skin=note] .stats b{color:#1e3a66;font-size:30px}
+:root[data-skin=note] .goalnum b{color:#1e3a66}
+:root[data-skin=note] .goalnum em{color:#c0392b;font-family:"Shippori Mincho",serif}
+:root[data-skin=note] .chips button{border-radius:4px}
+:root[data-skin=note] .chips button[aria-pressed=true]{background:#1e3a66;border-color:#1e3a66;color:#fff}
+:root[data-skin=note] nav.tabs{background:#fffdf6;border-top:3px double #c9bb9a}
+:root[data-skin=note] nav.tabs a svg{display:none}
+:root[data-skin=note] nav.tabs a b{display:grid;place-items:center;width:30px;height:30px;border:1.5px solid currentColor;border-radius:4px;font-family:"Shippori Mincho",serif;font-size:16px}
+:root[data-skin=note] nav.tabs a{color:#8a8070}
+:root[data-skin=note] nav.tabs a[aria-current]{color:#c0392b}
+:root[data-skin=note] nav.tabs a[aria-current] b{background:#c0392b;color:#fff;border-color:#c0392b;border-radius:50%}
+:root[data-skin=note] .ox button[data-a]{font-family:"Shippori Mincho",serif;font-size:46px;background:#fffdf6;border:1.5px solid #c9bb9a;border-radius:5px}
+:root[data-skin=note] .ox button[data-a="1"]{color:#c0392b}:root[data-skin=note] .ox button[data-a="0"]{color:#1e3a66}
+:root[data-skin=note] .ox button[data-k]{font-family:"Zen Kaku Gothic New",sans-serif}
+:root[data-skin=note] mark{background:linear-gradient(transparent 55%,#ffe36e 55%);border-radius:0;padding:0 2px}
+:root[data-skin=note] .verdict{display:inline-block;border:3px solid currentColor;border-radius:6px;padding:2px 14px;transform:rotate(-3deg);margin-bottom:10px}
+:root[data-skin=note] .qcard .q{font-size:19px;line-height:1.85}
+:root[data-skin=note] .ref{border-radius:2px;border-style:dashed}
+:root[data-skin=note] .lesson{border-left:4px solid #c0392b}
+:root[data-skin=note] .quick a{background:#fffdf6;border:1px solid var(--line);border-radius:4px;box-shadow:2px 3px 0 rgba(90,70,30,.08);flex-direction:row;align-items:center;gap:12px}
+:root[data-skin=note] .quick .ic{background:transparent;border:1.5px solid #1e3a66;border-radius:4px;color:#1e3a66;width:38px;height:38px}
+:root[data-skin=note] .quick a:nth-child(odd) .ic{border-color:#c0392b;color:#c0392b}
+:root[data-skin=note] .quick .badge{top:-8px;right:-4px;border-radius:2px;background:#c0392b}
+:root[data-skin=note] .wk .col{background:#ebe2cf;border-radius:2px}:root[data-skin=note] .wk .col i{background:#1e3a66}
+:root[data-skin=note] .wk .today{color:#c0392b}
+:root[data-skin=note] .step.now{background:#fff6d4;border-radius:2px}:root[data-skin=note] .step .m{color:#c0392b}
+:root[data-skin=note] .blank:not(.on){background:#d94b3d;border:0;color:#d94b3d;border-radius:2px}
+:root[data-skin=note] .blank.on{background:#fff0ec;border:0;border-bottom:2px solid #c0392b;border-radius:0;color:#c0392b}
+:root[data-skin=note] .card.expl{background-image:none;background-color:#fffdf6}
+:root[data-skin=note] .skinopt,:root[data-skin=note] dialog.sheet{border-radius:6px}
+:root[data-skin=note] dialog.sheet{border-radius:8px 8px 0 0}
+/* ---------- mono ---------- */
+:root[data-skin=mono]{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#0f0f10;--mut:#7a7a7f;--line:#ebebeb;--soft:#f5f5f6;--acc:#0e9f8e;--accbg:#0f0f10;--ok:#0e9f8e;--ng:#e5484d;--s-perfect:#0f0f10;--s-ok:#0e9f8e;--s-unsure:#9fd9cf;--s-redo:#e5484d;--s-new:#efefef}
+:root[data-skin=mono] header{background:#fff;color:var(--ink);padding:16px 0 12px;border-bottom:1px solid var(--line)}
+:root[data-skin=mono] header h1{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--mut)}
+:root[data-skin=mono] header .logo{display:none}
+:root[data-skin=mono] #sync{margin-left:0}
+:root[data-skin=mono] header .cd{margin-top:22px}
+:root[data-skin=mono] header .cdl{color:var(--acc);letter-spacing:.12em;font-size:12px}
+:root[data-skin=mono] header .num{font-family:Outfit,sans-serif;font-size:108px;font-weight:600;letter-spacing:-.05em;line-height:.85}
+:root[data-skin=mono] header .num::after{font-family:"Zen Kaku Gothic New",sans-serif;font-size:20px;letter-spacing:0;margin-left:8px;color:var(--mut)}
+:root[data-skin=mono] .skinbtn{background:#fff;border-color:#d8d8db}
+:root[data-skin=mono] .stats b,:root[data-skin=mono] .goalnum b,:root[data-skin=mono] .wk span,:root[data-skin=mono] .step .m{font-family:Outfit,"Zen Kaku Gothic New",sans-serif}
+:root[data-skin=mono] .card{border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0;margin:0;background:transparent}
+:root[data-skin=mono] .card.soft{background:var(--soft);border:0;border-radius:22px;padding:18px;margin:16px 0}
+:root[data-skin=mono] #goalcard{border-top:0}
+:root[data-skin=mono] h2{font-size:12px;letter-spacing:.18em;color:var(--mut);font-weight:700;margin:40px 0 8px}
+:root[data-skin=mono] :where(button:not(.skinbtn,.blank,.skinopt)){border-radius:999px;border:1px solid #d8d8db;background:#fff}
+:root[data-skin=mono] .btn{background:#0f0f10;border-color:#0f0f10;color:#fff}
+:root[data-skin=mono] .bar{height:4px;background:#efefef}:root[data-skin=mono] .bar i{background:var(--acc)}
+:root[data-skin=mono] .stk{height:6px}
+:root[data-skin=mono] .stats{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}
+:root[data-skin=mono] .stats div{background:transparent;border-radius:0;padding:18px 4px 16px;border-left:1px solid var(--line);text-align:center}
+:root[data-skin=mono] .stats div:first-child{border-left:0}
+:root[data-skin=mono] .stats b{font-size:40px;font-weight:600;letter-spacing:-.03em}
+:root[data-skin=mono] .goalnum b{font-size:84px;font-weight:600;letter-spacing:-.05em}
+:root[data-skin=mono] .goalnum em{color:var(--acc)}
+:root[data-skin=mono] .chips button[aria-pressed=true]{background:#0f0f10;color:#fff;border-color:#0f0f10}
+:root[data-skin=mono] nav.tabs{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-skin=mono] nav.tabs a svg{stroke-width:1.6}
+:root[data-skin=mono] nav.tabs a{color:#a1a1a6;font-weight:600}
+:root[data-skin=mono] nav.tabs a[aria-current]{color:#0f0f10}
+:root[data-skin=mono] nav.tabs a[aria-current]::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc);margin-top:1px}
+:root[data-skin=mono] .ox button[data-a]{border-radius:999px;border:1.5px solid #0f0f10;font-weight:300;font-size:42px;min-height:90px;background:#fff}
+:root[data-skin=mono] .ox button[data-k]{font-weight:700}
+:root[data-skin=mono] .quick{grid-template-columns:1fr;gap:0;margin:0;border-top:1px solid var(--line)}
+:root[data-skin=mono] .quick a{border:0;border-bottom:1px solid var(--line);border-radius:0;flex-direction:row;align-items:center;padding:14px 0;gap:14px;background:transparent}
+:root[data-skin=mono] .quick .ic{background:var(--soft);color:var(--ink);border-radius:50%}
+:root[data-skin=mono] .quick a::after{content:"→";margin-left:auto;color:var(--mut);font-size:18px}
+:root[data-skin=mono] .quick .badge{position:static;margin-left:auto;background:var(--acc)}
+:root[data-skin=mono] .quick .badge+*{margin-left:0}
+:root[data-skin=mono] .wk .col{background:#f1f1f2;border-radius:3px}:root[data-skin=mono] .wk .col i{background:#0f0f10}
+:root[data-skin=mono] .wk .today{color:var(--acc)}
+:root[data-skin=mono] .step.now{background:var(--soft)}:root[data-skin=mono] .step .m{color:var(--ink)}
+:root[data-skin=mono] .qcard{padding:8px 0 4px;border-top:0}
+:root[data-skin=mono] .qcard .q{font-size:22px;line-height:1.7}
+:root[data-skin=mono] .card.expl{padding:18px}
+:root[data-skin=mono] mark{background:#d9f3ef}
+:root[data-skin=mono] .blank{border-radius:999px}

@@ -1,6 +1,6 @@
-const V = 'gyosei-v2';
+const V = 'gyosei-v3';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(V).then((c) => c.addAll(['/', '/app.js', '/data.js', '/data-more.js', '/data-extra.js', '/manifest.webmanifest'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then((c) => c.addAll(['/', '/app.js', '/skins.css', '/data.js', '/data-more.js', '/data-extra.js', '/manifest.webmanifest'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
