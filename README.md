@@ -6,7 +6,7 @@
 
 ## 構成
 - `public/app.html` `public/app.js` … 画面とロジック（フレームワークなし）。`/` は `next.config.mjs` で `app.html` に振り替え
-- `public/skins.css` … 5つのデザイン（スマート／ポップ／ナイト／ノート／ミニマル）。右上の「デザイン」ボタンで切り替え、`app.js` の `SKINS` と対応
+- `public/skins.css` … 6つのデザイン（スマート／ポップ／ナイト／ノート／ティール／ミニマル）。右上の「デザイン」ボタンで切り替え、`app.js` の `SKINS` と対応
 - `public/data.js` `data-more.js` `data-extra.js` … 問題データ（○×・空欄補充・数値カード・記述式・講義）。ここに足していく
 - `app/api/sync` … 進み具合の保存（Upstash Redis）。同期コードが鍵
 - `app/api/ai` … AIの解説・採点（Anthropic API）。1人1時間40回／全体1日1500回の上限つき

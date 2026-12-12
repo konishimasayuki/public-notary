@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho:wght@600;800&family=Outfit:wght@300;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho:wght@600;800&family=Outfit:wght@300;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('gyosei-skin')||'smart'}catch(e){document.documentElement.dataset.skin='smart'}</script>
 <link rel="stylesheet" href="/skins.css">
 <style>
@@ -86,6 +86,10 @@ nav.tabs a[aria-current]{color:var(--acc)}
 
 <section class="view" id="v-home">
   <div class="card" id="goalcard"></div>
+  <div class="tonly card" id="strows"></div>
+  <div class="tonly" id="qswrap"><h2>クイックスタート</h2><div id="qs"></div></div>
+  <div class="tonly" id="stwrap"><h2>学習状況から問題を確認</h2><div id="stlist"></div></div>
+  <h2 class="tonly">学習メニュー</h2>
   <div class="quick" id="quick"></div>
   <div class="stats" id="stats"></div>
   <div class="card soft" id="phase"></div>
@@ -99,7 +103,7 @@ nav.tabs a[aria-current]{color:var(--acc)}
     </div>
     <p class="mut sm" style="margin:8px 0 0">目標は合計900時間（1日平均2.5時間）。テキストや講座で勉強した時間もここに足していく。</p>
   </div>
-  <h2>理解度の内訳</h2>
+  <h2 class="h-overall">理解度の内訳</h2>
   <div class="card" id="overall"></div>
   <h2>科目別</h2>
   <p class="mut sm" style="margin-top:-6px">配点が大きい行政法・民法で全体の6割強。ここを優先する。</p>
@@ -196,6 +200,7 @@ mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padd
 .sess{display:flex;gap:8px;align-items:center}.sess .bar{flex:1}
 </style>
 <style>
+.tonly{display:none}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .quick a{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--card,var(--bg));border:1px solid var(--line)}
 .quick .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);flex:none}

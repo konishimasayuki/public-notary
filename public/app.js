@@ -13,6 +13,15 @@ learn:'<path d="M12 6.5C10.3 5 7.8 4.5 4 4.6v13.8c3.8-.1 6.3.4 8 1.9 1.7-1.5 4.2
 mock:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.8h5"/>',
 quiz:'<circle cx="8" cy="12" r="4.3"/><path d="m14.5 7.7 6 8.6m0-8.6-6 8.6"/>',
 cards:'<rect x="3" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/>',
+stat:'<path d="M5 20V12M12 20V5M19 20v-5"/>',
+sparkle:'<path d="M10 3.5 11.6 8.4 16.5 10 11.6 11.6 10 16.5 8.4 11.6 3.5 10 8.4 8.4z" fill="currentColor"/><path d="M18 2.5v4M16 4.5h4M18 15v4.5M15.8 17.2h4.4"/>',
+history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.8v4.7h4.7"/><path d="M12 7.8v4.6l3 2"/>',
+shuffle:'<path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.7 0 3-1.6 4.2-3.5M13.3 9.6C14.5 8 15.8 7 17 7h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/>',
+f_perfect:'<circle cx="12" cy="12" r="9.5"/><path d="M7.5 10.2c.6-1 1.9-1 2.5 0M14 10.2c.6-1 1.9-1 2.5 0"/><path d="M8 13.5h8a4 4 0 0 1-8 0z"/>',
+f_ok:'<circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/>',
+f_unsure:'<circle cx="12" cy="12" r="9.5"/><path d="M7.5 9.5c.7.8 1.8.8 2.5 0M14 9.5c.7.8 1.8.8 2.5 0"/><ellipse cx="12" cy="15.5" rx="2" ry="1.6"/>',
+f_redo:'<circle cx="12" cy="12" r="9.5"/><path d="m7.8 8.4 2.4 2.4m0-2.4-2.4 2.4M13.8 8.4l2.4 2.4m0-2.4-2.4 2.4"/><path d="M8.5 16.6c1-1.2 2.2-1.8 3.5-1.8s2.5.6 3.5 1.8"/>',
+f_new:'<circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8.5 15.5h7"/>',
 write:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 document.querySelectorAll('#tabs a').forEach(a=>a.insertAdjacentHTML('afterbegin',svg(a.getAttribute('href').slice(1))));
@@ -70,6 +79,7 @@ function renderHome(){
   const dq=Q.filter(q=>isDue(q[0])).length,dc=[...CL,...N].filter(x=>isDue(x[0])).length;
   $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0],['mock','模擬試験','5肢択一 20問・60分から',0]]
     .map(([k,t,sub,d])=>`<a href="#${k}"><span class="ic">${svg(k)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span>${d?`<span class="badge">復習 ${d}</span>`:''}</a>`).join('');
+  renderTeal();
   const due=ALLITEMS().filter(x=>isDue(x[0])).length;
   $('#stats').innerHTML=`<div><b>${done}</b><span class="sm mut">今日解いた数</span></div><div><b>${due}</b><span class="sm mut">復習待ち</span></div><div><b>${streak()}</b><span class="sm mut">連続日数</span></div>`;
   /* 週間 */
@@ -105,6 +115,26 @@ $('#timer').addEventListener('click',()=>{
 });
 document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addMin(+b.dataset.add)));
 function addMin(m){const k=today();S.mins[k]=(S.mins[k]||0)+m;persist();renderHome()}
+
+/* ========= ティール用のホーム部品（他のデザインでは非表示） ========= */
+const STD={new:['未学習問題','まだ取り組んでいない問題'],redo:['要復習問題','間違えて、くり返し見直したい問題'],unsure:['不安あり問題','まだ不安が残る問題'],ok:['覚えた問題','定着のために見直したい問題'],perfect:['完璧な問題','しっかり身についた問題']};
+function renderTeal(){
+  const all=ALLITEMS(),c=counts(all),tot=all.length||1;
+  $('#strows').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${svg('stat')}学習状況</h3><span class="mut">進捗率 ${((c.perfect+c.ok)/tot*100).toFixed(1)}%</span></div>`
+    +ST.map(([k,l])=>`<div class="sr"><span class="fc s-${k}">${svg('f_'+k)}</span><span class="lb">${l}</span><span class="tr"><i style="width:${c[k]/tot*100}%;background:var(--s-${k})">${c[k]?`<em>${c[k]}</em>`:''}</i></span></div>`).join('');
+  $('#qs').innerHTML=[['auto','おまかせ出題','学習状況に合わせて、新しい問題と復習の問題をバランスよく出す。','sparkle'],['review','復習優先出題','間違えた問題や、復習の日が来た問題から先に出す。','history'],['rand','ランダム出題','学習状況に関係なく、問題を無作為に出す。','shuffle']]
+    .map(([k,t,d,ic],i)=>`<button class="lc" data-qs="${k}">${i?'':'<span class="pin">まずはここから</span>'}<span class="ti t-${k}">${svg(ic)}</span><span class="tx"><b>${t}</b><small>${d}</small></span></button>`).join('');
+  const qc=counts(Q);
+  $('#stlist').innerHTML=['new','redo','unsure','ok','perfect'].map(k=>`<button class="lc st" data-st="${k}" ${qc[k]?'':'aria-disabled="true"'}><span class="ti s-${k}">${svg('f_'+k)}</span><span class="tx"><b>${STD[k][0]}</b><small>${STD[k][1]}</small></span><span class="cnt s-${k}">${qc[k]}問</span></button>`).join('');
+}
+function goQuiz(mk){const l=mk();if(l.length){startQuiz(l,mk);location.hash='#quiz'}}
+$('#v-home').addEventListener('click',e=>{
+  const a=e.target.closest('[data-qs]');
+  if(a){const k=a.dataset.qs;
+    goQuiz(k==='auto'?()=>buildAuto(Q,20):k==='review'?()=>{const r=shuffle(Q.filter(q=>isDue(q[0])||status(q[0])==='redo')),u=shuffle(Q.filter(q=>status(q[0])==='unsure'&&!isDue(q[0])));const l=r.concat(u).slice(0,20);return l.length?l:buildAuto(Q,20)}:()=>shuffle(Q).slice(0,20));return}
+  const b=e.target.closest('[data-st]');
+  if(b){const k=b.dataset.st;goQuiz(()=>shuffle(Q.filter(q=>status(q[0])===k)).slice(0,20))}
+});
 
 /* ========= 講義 ========= */
 $('#lessons').innerHTML=L.map((l,i)=>`<details class="card lesson"${i===0?' open':''}><summary>${i+1}. ${esc(l[0])}</summary>${l[1]}</details>`).join('');
@@ -443,6 +473,7 @@ const SKINS={
   pop:{n:'ポップ',d:'ゲーム感覚。立体ボタンと連続記録で、毎日続けたくなる',tc:'#58cc02',pv:['#ffffff','#58cc02','#fff','#fff','#e5e5e5','#58cc02','#58cc02','#fff','"M PLUS Rounded 1c"','12px']},
   night:{n:'ナイト',d:'黒×グラデーション。夜の勉強でも目が疲れにくい',tc:'#0a0c11',pv:['#0a0c11','#131720','#a99cff','#131720','#222838','linear-gradient(90deg,#8b7bff,#2dd4bf)','linear-gradient(135deg,#8b7bff,#2dd4bf)','#fff','Outfit','10px']},
   note:{n:'ノート',d:'方眼ノートと赤シート。紙の問題集で勉強している雰囲気',tc:'#1e3a66',pv:['#f4eee1','#1e3a66','#fdf8ec','#fffdf6','#e0d5bf','#c0392b','#1e3a66','#fdf8ec','"Shippori Mincho"','3px']},
+  teal:{n:'ティール',d:'グレー地に白カード。学習状況が顔アイコンでひと目でわかる、定番アプリのレイアウト',tc:'#eef2f5',pv:['#eef2f5','#ffffff','#10b5a0','#fff','transparent','#10b5a0','#10b5a0','#fff','"Zen Maru Gothic"','12px']},
   mono:{n:'ミニマル',d:'白黒と大きな数字だけ。装飾を削って集中する',tc:'#ffffff',pv:['#ffffff','#ffffff','#0f0f10','#fff','#ebebeb','#0e9f8e','#0f0f10','#fff','Outfit','999px']}
 };
 function applySkin(k){if(!SKINS[k])k='smart';document.documentElement.dataset.skin=k;
