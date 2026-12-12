@@ -64,7 +64,7 @@ nav.tabs a[aria-current]{color:var(--acc)}
   <a href="#home"><b>今</b>ホーム</a>
   <a href="#learn"><b>講</b>入門講義</a>
   <a href="#quiz"><b>○</b>一問一答</a>
-  <a href="#cards"><b>数</b>暗記</a>
+  <a href="#cards"><b>暗</b>暗記</a>
   <a href="#write"><b>記</b>記述式</a>
 </nav>
 
@@ -72,7 +72,9 @@ nav.tabs a[aria-current]{color:var(--acc)}
 
 <section class="view" id="v-home">
   <div class="card soft" id="phase"></div>
+  <div class="card" id="goalcard"></div>
   <div class="stats" id="stats"></div>
+  <div class="card" id="weekcard"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h3>学習時間</h3><span class="mut sm" id="hrs"></span></div>
     <div class="bar" style="margin:10px 0"><i id="hbar" style="width:0"></i></div>
@@ -82,7 +84,9 @@ nav.tabs a[aria-current]{color:var(--acc)}
     </div>
     <p class="mut sm" style="margin:8px 0 0">目標は合計900時間（1日平均2.5時間）。テキストや講座で勉強した時間もここに足していく。</p>
   </div>
-  <h2>科目別の仕上がり</h2>
+  <h2>理解度の内訳</h2>
+  <div class="card" id="overall"></div>
+  <h2>科目別</h2>
   <p class="mut sm" style="margin-top:-6px">配点が大きい行政法・民法で全体の6割強。ここを優先する。</p>
   <div id="subj"></div>
   <h2>1年のロードマップ</h2>
@@ -99,8 +103,9 @@ nav.tabs a[aria-current]{color:var(--acc)}
 <section class="view" id="v-quiz">
   <div id="qmenu">
     <h2>一問一答（○×）</h2>
-    <p class="mut sm" style="margin-top:-6px">正解するたびに出題間隔が 1→3→7→14→30→60日 と伸びる。間違えると翌日にまた出る。</p>
+    <p class="mut sm" style="margin-top:-6px">正解すると出題間隔が 1→3→7→14→30→60日 と伸びる。間違えると翌日にまた出る。</p>
     <div class="chips" id="qchips"></div>
+    <div id="qunits"></div>
     <div id="qmodes"></div>
   </div>
   <div id="qplay" hidden></div>
@@ -108,10 +113,11 @@ nav.tabs a[aria-current]{color:var(--acc)}
 
 <section class="view" id="v-cards">
   <div id="cmenu">
-    <h2>期間・数字の暗記カード</h2>
-    <p class="mut sm" style="margin-top:-6px">行政書士試験で狙われやすい「○日以内」「○分の1」をまとめた。同じく間隔反復で出し直す。</p>
+    <h2>暗記</h2>
+    <div class="chips" id="ctypes"></div>
+    <p class="mut sm" id="chelp" style="margin-top:-2px"></p>
     <div id="cmodes"></div>
-    <h3 style="margin-top:20px">一覧</h3>
+    <h3 style="margin-top:20px">まとめ一覧</h3>
     <div id="clist"></div>
   </div>
   <div id="cplay" hidden></div>
@@ -150,6 +156,28 @@ textarea{width:100%;font:inherit;font-size:17px;border:1px solid var(--line);bor
 .srow{margin:10px 0}.srow .row{justify-content:space-between}
 </style>
 
+<style>
+:root{--s-perfect:light-dark(#3b6fd4,#7aa2ff);--s-ok:light-dark(#2e9e6b,#5fd39a);--s-unsure:light-dark(#e0a800,#f2c94c);--s-redo:light-dark(#d4452e,#ff7a63);--s-new:light-dark(#dcd9d4,#3a3a40)}
+.stk{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--s-new)}.stk i{display:block;height:100%}
+.lgs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.goalnum{display:flex;align-items:baseline;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.goalnum b{font-size:48px;font-weight:900;line-height:1}.goalnum span{color:var(--mut)}.goalnum em{font-style:normal;color:var(--acc);font-weight:700;margin-left:auto}
+.gbtn{min-width:44px;padding:4px 10px;font-weight:900}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:12px}
+.wk>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px}
+.wk .col{width:100%;border-radius:8px 8px 4px 4px;background:var(--soft);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:4px}
+.wk .col i{display:block;width:100%;background:var(--acc)}
+.wk .today{font-weight:900;color:var(--acc)}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.unit .nm{font-weight:700}.unit button{min-height:40px;padding:4px 14px}
+.cloze{font-size:18px;line-height:2.3;margin-top:6px}
+.blank{display:inline-block;min-width:3em;min-height:38px;padding:0 10px;margin:2px;border-radius:10px;border:2px dashed var(--mut);background:var(--soft);font:inherit;font-weight:700;color:var(--mut)}
+.blank.on{border:2px solid var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padding:0 3px;border-radius:4px;font-weight:700}
+.sess{display:flex;gap:8px;align-items:center}.sess .bar{flex:1}
+</style>
+<script src="/data.js" defer></script>
+<script src="/data-more.js" defer></script>
+<script src="/data-extra.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

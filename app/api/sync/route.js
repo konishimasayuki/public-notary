@@ -30,6 +30,9 @@ export async function PUT(req) {
     it: body && typeof body.it === 'object' ? body.it : {},
     mins: body && typeof body.mins === 'object' ? body.mins : {},
     cnt: body && typeof body.cnt === 'object' ? body.cnt : {},
+    ok: body && typeof body.ok === 'object' ? body.ok : {},
+    goal: Number.isFinite(body && body.goal) ? Math.max(5, Math.min(200, body.goal)) : 30,
+    gt: Number.isFinite(body && body.gt) ? body.gt : 0,
   };
   await redis.set(key(id), clean);
   return Response.json({ ok: true });
