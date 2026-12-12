@@ -10,6 +10,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const len=s=>[...s.replace(/\s/g,'')].length;
 const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 learn:'<path d="M12 6.5C10.3 5 7.8 4.5 4 4.6v13.8c3.8-.1 6.3.4 8 1.9 1.7-1.5 4.2-2 8-1.9V4.6c-3.8-.1-6.3.4-8 1.9z"/><path d="M12 6.5v13.8"/>',
+mock:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.8h5"/>',
 quiz:'<circle cx="8" cy="12" r="4.3"/><path d="m14.5 7.7 6 8.6m0-8.6-6 8.6"/>',
 cards:'<rect x="3" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/>',
 write:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>'};
@@ -17,7 +18,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 document.querySelectorAll('#tabs a').forEach(a=>a.insertAdjacentHTML('afterbegin',svg(a.getAttribute('href').slice(1))));
 
 /* ========= 状態 ========= */
-let S={it:{},mins:{},cnt:{},ok:{},goal:30,gt:0};
+let S={it:{},mins:{},cnt:{},ok:{},goal:30,gt:0,mock:[]};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.it)S=Object.assign(S,r)}catch(e){}
 let ft=null,canPush=false,aiOn=false,sid=null;
 try{sid=localStorage.getItem(SIDKEY)}catch(e){}
@@ -67,7 +68,7 @@ function renderHome(){
     <div class="bar" style="margin-bottom:12px"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>
     <button class="btn" id="goauto" style="width:100%;min-height:52px;font-size:17px">おまかせ出題で始める</button>`;
   const dq=Q.filter(q=>isDue(q[0])).length,dc=[...CL,...N].filter(x=>isDue(x[0])).length;
-  $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0]]
+  $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0],['mock','模擬試験','5肢択一 20問・60分から',0]]
     .map(([k,t,sub,d])=>`<a href="#${k}"><span class="ic">${svg(k)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span>${d?`<span class="badge">復習 ${d}</span>`:''}</a>`).join('');
   const due=ALLITEMS().filter(x=>isDue(x[0])).length;
   $('#stats').innerHTML=`<div><b>${done}</b><span class="sm mut">今日解いた数</span></div><div><b>${due}</b><span class="sm mut">復習待ち</span></div><div><b>${streak()}</b><span class="sm mut">連続日数</span></div>`;
@@ -231,13 +232,160 @@ $('#wplay').addEventListener('click',async e=>{
     btn.disabled=false}
 });
 
+/* ========= 模擬試験（5肢択一） ========= */
+const MKEY='gyosei-mock-cur',JP='アイウエオ';
+const QM=Object.fromEntries(Q.map(q=>[q[0],q]));
+const MORDER=['kiso','kenpo','gyosei','minpo','shoho','chishiki'];
+const MP=[
+ {k:'mini',n:'ミニ模試',q:20,m:60,d:'まずはここから。時間配分の感覚をつかむ',cnt:{kenpo:3,gyosei:8,minpo:5,shoho:2,kiso:1,chishiki:1}},
+ {k:'full',n:'本試験ペース',q:40,m:120,d:'本試験の択一式と同じ配分・同じペース（1問3分）',cnt:{kenpo:5,gyosei:18,minpo:9,shoho:3,kiso:2,chishiki:3}}
+];
+let cur=null,mtick=null;
+try{cur=JSON.parse(localStorage.getItem(MKEY)||'null')}catch(e){}
+const mSave=()=>{try{cur?localStorage.setItem(MKEY,JSON.stringify(cur)):localStorage.removeItem(MKEY)}catch(e){}};
+const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function markRedo(id){const it=Object.assign({b:0,r:0,w:0},S.it[id]);it.b=0;it.w++;it.d=addDays(today(),1);it.t=Date.now();S.it[id]=it}
+/* 1問つくる：同じ科目の肢を5つ（組合せは4つ）選ぶ。同じ単元でそろえられるときはそろえる */
+function mkQ(subj,used){
+  const P=Q.filter(q=>q[1]===subj&&!used.has(q[0]));
+  const types=shuffle(['ok','ng','combo','count','ok','ng','combo']);
+  const groups=()=>shuffle([...new Set(P.map(q=>q[2]))]).map(u=>P.filter(q=>q[2]===u)).concat([P]);
+  for(const t of types){
+    const n=t==='combo'?4:5;
+    for(const g of groups()){
+      const T=g.filter(q=>q[4]===1),F=g.filter(q=>q[4]===0);
+      let ks=t==='ok'?[1]:t==='ng'?[4]:t==='combo'?[1,2,3]:[1,2,3,4];
+      ks=shuffle(ks.filter(k=>k<=T.length&&n-k<=F.length));
+      if(!ks.length)continue;
+      const k=ks[0],st=shuffle(shuffle(T).slice(0,k).concat(shuffle(F).slice(0,n-k)));
+      const q={s:subj,t,it:st.map(x=>x[0])};
+      if(t==='ok')q.c=st.findIndex(x=>x[4]===1);
+      else if(t==='ng')q.c=st.findIndex(x=>x[4]===0);
+      else if(t==='count'){q.o=['1個','2個','3個','4個','5個'];q.c=k-1}
+      else{
+        const subs=[];for(let m=1;m<15;m++){const a=[0,1,2,3].filter(i=>m>>i&1);if(a.length<4)subs.push(a)}
+        const right=st.map((x,i)=>x[4]===1?i:-1).filter(i=>i>=0),key=a=>a.join();
+        const others=shuffle(subs.filter(a=>key(a)!==key(right))).slice(0,4);
+        const all=shuffle(others.concat([right]));
+        q.o=all.map(a=>a.map(i=>JP[i]).join('・'));q.c=all.findIndex(a=>key(a)===key(right));
+      }
+      q.it.forEach(id=>used.add(id));return q;
+    }
+  }
+  return null;
+}
+function genMock(p,sub){
+  const used=new Set(),qs=[];
+  MORDER.forEach(k=>{const n=(p.cnt&&p.cnt[k])||0;for(let i=0;i<n;i++){const q=mkQ(k,used);if(!q)break;qs.push(q)}});
+  /* 文が足りない科目の分は、文が多い科目から補って問題数をそろえる */
+  const want=Object.values(p.cnt||{}).reduce((x,y)=>x+y,0),fill=['gyosei','minpo','kenpo'].filter(k=>p.cnt&&p.cnt[k]);
+  for(let i=0;qs.length<want&&fill.length&&i<30;i++){const q=mkQ(fill[i%fill.length],used);if(q)qs.push(q)}
+  qs.sort((x,y)=>MORDER.indexOf(x.s)-MORDER.indexOf(y.s));
+  return qs;
+}
+function startMock(cfg,cnt){
+  const qs=genMock({cnt});
+  if(!qs.length)return;
+  cur={cfg:{n:cfg.n,m:cfg.m},qs,a:qs.map(()=>-1),f:qs.map(()=>0),i:0,start:Date.now(),done:false,ask:false};
+  mSave();runTick();renderMock();window.scrollTo(0,0);
+}
+function runTick(){clearInterval(mtick);mtick=setInterval(()=>{
+  if(!cur||cur.done){clearInterval(mtick);return}
+  const left=cur.cfg.m*60000-(Date.now()-cur.start),el=$('#mtime');
+  if(el){el.textContent=fmtT(left);el.classList.toggle('low',left<5*60000)}
+  if(left<=0)finishMock()},1000)}
+function finishMock(){
+  if(!cur||cur.done)return;
+  cur.done=true;cur.ask=false;cur.end=Math.min(Date.now(),cur.start+cur.cfg.m*60000);
+  let ok=0,ans=0;const by={};
+  cur.qs.forEach((q,j)=>{const r=cur.a[j]===q.c;by[q.s]=by[q.s]||[0,0];by[q.s][1]++;if(r){ok++;by[q.s][0]++}if(cur.a[j]>=0)ans++;if(!r)q.it.forEach(markRedo)});
+  const k=today();S.cnt[k]=(S.cnt[k]||0)+ans;S.ok[k]=(S.ok[k]||0)+ok;
+  const used=Math.max(1,Math.round((cur.end-cur.start)/60000));
+  cur.res={ok,tot:cur.qs.length,by,used};
+  S.mock.push({t:cur.end,n:cur.cfg.n,ok,tot:cur.qs.length,min:used});S.mock=S.mock.slice(-30);
+  persist();mSave();clearInterval(mtick);renderMock();window.scrollTo(0,0);
+}
+function renderMock(){
+  const menu=$('#mmenu'),play=$('#mplay');
+  if(!cur){play.hidden=true;menu.hidden=false;return renderMmenu()}
+  menu.hidden=true;play.hidden=false;
+  if(cur.done)renderMres();else{renderMplay();if(!mtick)runTick()}
+}
+function renderMmenu(){
+  const hist=(S.mock||[]).slice(-5).reverse();
+  const pcts=(S.mock||[]).map(x=>x.ok/x.tot);
+  $('#mmenu').innerHTML=`<h2>模擬試験（5肢択一）</h2>
+  <p class="mut sm" style="margin-top:-6px">本試験と同じ形式で、時間を測って解く。終わると採点と科目別の弱点が出て、間違えた問題の肢は明日の復習に回る。</p>
+  ${MP.map(p=>`<button class="card mpre" data-mp="${p.k}"><div class="row"><b>${p.n}</b><b style="color:var(--acc)">${p.q}問・${p.m}分</b></div><div class="sm mut" style="margin-top:4px">${p.d}</div></button>`).join('')}
+  <h3 style="margin-top:20px">科目別ミニ模試（10問・30分）</h3>
+  <div class="chips">${['kenpo','gyosei','minpo','shoho','chishiki'].map(k=>`<button data-ms="${k}">${SUB[k]}</button>`).join('')}</div>
+  <div class="card soft sm" style="margin-top:14px"><b>出題のしくみ</b><br>一問一答の○×の文を5つ組み合わせて、「正しいもの／誤っているもの／組合せ／個数」の問題を毎回つくる。一問一答で見た文がそのまま出ることがある。得点は問題数で見る目安で、本試験の配点（1問4点・基準点あり）とは別。</div>
+  ${hist.length?`<h2>これまでの成績</h2><div class="card">${hist.map(x=>{const d=new Date(x.t);return `<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span class="sm mut">${d.getMonth()+1}/${d.getDate()}　${esc(x.n)}</span><b>${x.ok} / ${x.tot}　<span style="color:${x.ok/x.tot>=.6?'var(--ok)':'var(--ng)'}">${Math.round(x.ok/x.tot*100)}%</span></b></div>`}).join('').replace('border-top:1px solid var(--line)','border-top:0')}${pcts.length>1?`<div class="sm mut" style="margin-top:8px">最高 ${Math.round(Math.max(...pcts)*100)}%・平均 ${Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length*100)}%（${pcts.length}回）</div>`:''}</div>`:''}`;
+}
+const stemOf=t=>t==='ok'?'次の記述のうち、<b>正しいもの</b>はどれか。':t==='ng'?'次の記述のうち、<b>誤っているもの</b>はどれか。':t==='combo'?'次のア〜エの記述のうち、<b>正しいものの組合せ</b>はどれか。':'次のア〜オの記述のうち、<b>正しいものはいくつ</b>あるか。';
+const optsOf=q=>q.t==='ok'||q.t==='ng'?q.it.map(id=>QM[id][3]):q.o;
+function stList(q,showAns){
+  if(q.t==='ok'||q.t==='ng'){if(!showAns)return '';}
+  const lab=q.t==='ok'||q.t==='ng'?j=>j+1:j=>JP[j];
+  return `<ol class="stl">${q.it.map((id,j)=>{const x=QM[id];return `<li><b>${lab(j)}</b><span>${showAns?`<span class="tf ${x[4]?'y':'n'}">${x[4]?'○':'×'}</span>`:''}${esc(x[3])}${showAns?`<span class="ex">${esc(x[5])}（${esc(x[6])}）</span>`:''}</span></li>`}).join('')}</ol>`;
+}
+function renderMplay(){
+  const q=cur.qs[cur.i],n=cur.qs.length,a=cur.a[cur.i],left=cur.cfg.m*60000-(Date.now()-cur.start);
+  const un=cur.a.filter(x=>x<0).length,opts=optsOf(q);
+  $('#mplay').innerHTML=`<div class="mbar"><span class="t${left<5*60000?' low':''}" id="mtime">${fmtT(left)}</span><span class="pg">${cur.cfg.n}　${cur.i+1} / ${n}</span><button class="btn" id="msub">提出</button></div>
+  ${cur.ask?`<div class="card ask"><b>${un?`まだ ${un}問 が未回答です。`:'すべて回答しました。'}</b><div class="sm mut">提出すると採点される。</div><div class="row" style="margin-top:10px"><button class="btn" id="msub2">提出する</button><button id="mcont">続ける</button></div></div>`:''}
+  <div class="card qcard"><div class="sm mut">問${cur.i+1}・${SUB[q.s]}</div><p class="q" style="font-size:17px;margin-bottom:0">${stemOf(q.t)}</p>${stList(q,false)}</div>
+  <div>${opts.map((o,j)=>`<button class="opt${a===j?' sel':''}" data-o="${j}" aria-pressed="${a===j}"><b>${j+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="mnav"><button id="mprev" ${cur.i?'':'disabled'}>← 前へ</button><button id="mflag" aria-pressed="${!!cur.f[cur.i]}">${cur.f[cur.i]?'★ 見直し中':'☆ 見直す'}</button><button id="mnext" ${cur.i<n-1?'':'disabled'}>次へ →</button></div>
+  <div class="qn">${cur.qs.map((_,j)=>`<button data-j="${j}" aria-label="問${j+1}" class="${j===cur.i?'cur':cur.a[j]>=0?'ans':''}${cur.f[j]?' flg':''}">${j+1}</button>`).join('')}</div>
+  <div class="sm mut">色が付いた番号は回答済み、黄色の枠は見直しマーク。</div>`;
+}
+function renderMres(){
+  const r=cur.res,pct=Math.round(r.ok/r.tot*100),need=Math.ceil(r.tot*.6),pass=r.ok>=need;
+  const ord=MORDER.filter(k=>r.by[k]);
+  $('#mplay').innerHTML=`<h2 style="margin-top:18px">${cur.cfg.n}の結果</h2>
+  <div class="card"><div class="bigscore"><b>${r.ok}</b><span>/ ${r.tot}問</span><em>${pct}%</em></div>
+  <p style="margin:8px 0 0"><b style="color:var(${pass?'--ok':'--ng'})">${pass?'6割に届いた。':`6割まであと${need-r.ok}問。`}</b>　本試験の合格は総得点の6割（180/300点）と、科目ごとの基準点の両方が必要。これは択一だけの目安。</p>
+  <div class="sm mut" style="margin-top:6px">かかった時間 ${r.used}分 / 制限 ${cur.cfg.m}分</div></div>
+  <h3 style="margin:18px 0 4px">科目別</h3>
+  <div class="card">${ord.map(k=>{const[o,t]=r.by[k],p=Math.round(o/t*100);return `<div class="srow"><div class="row"><b>${SUB[k]}</b><span class="sm mut">${o} / ${t}　${p}%</span></div><div class="bar"><i style="width:${p}%;background:${p>=60?'var(--ok)':'var(--ng)'}"></i></div></div>`}).join('')}</div>
+  <p class="sm mut">間違えた問題と未回答の問題に使われた文は、明日の復習に回した。</p>
+  <h3 style="margin:18px 0 4px">解説</h3>
+  <div class="qn">${cur.qs.map((q,j)=>`<button data-rj="${j}" class="${cur.a[j]===q.c?'okq':'ngq'}">${j+1}</button>`).join('')}</div>
+  <div id="mrev">${cur.qs.map((q,j)=>{const ok=cur.a[j]===q.c,o=optsOf(q);
+    return `<details class="card rv" id="rv${j}"${ok?'':' open'}><summary><span class="mk ${ok?'y':'n'}">${ok?'○':'×'}</span><span>問${j+1}<span class="sm2">　${SUB[q.s]}</span></span></summary>
+    <p style="margin:8px 0 0">${stemOf(q.t)}</p>${stList(q,true)}
+    <p style="margin:8px 0 0"><b>正解：${q.c+1}</b>${q.t==='ok'||q.t==='ng'?'':`（${esc(o[q.c])}）`}　<span class="${ok?'v-ok':'v-ng'}"><b>あなたの答え：${cur.a[j]<0?'未回答':cur.a[j]+1}</b></span></p></details>`}).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="mdone">メニューに戻る</button></div>`;
+}
+$('#v-mock').addEventListener('click',e=>{
+  const g=id=>e.target.closest(id);
+  let b;
+  if(b=g('[data-mp]')){const p=MP.find(x=>x.k===b.dataset.mp);startMock(p,p.cnt);return}
+  if(b=g('[data-ms]')){const k=b.dataset.ms;startMock({n:SUB[k]+' ミニ模試',m:30},{[k]:10});return}
+  if(!cur)return;
+  if(cur.done){
+    if(g('#mdone')){cur=null;mSave();renderMock();return}
+    if(b=g('[data-rj]')){const d=$('#rv'+b.dataset.rj);d.open=true;d.scrollIntoView({block:'start'})}
+    return}
+  if(b=g('[data-o]')){const j=+b.dataset.o;cur.a[cur.i]=cur.a[cur.i]===j?-1:j;mSave();renderMplay();return}
+  if(g('#mprev')){cur.i--;mSave();renderMplay();window.scrollTo(0,0);return}
+  if(g('#mnext')){cur.i++;mSave();renderMplay();window.scrollTo(0,0);return}
+  if(g('#mflag')){cur.f[cur.i]=cur.f[cur.i]?0:1;mSave();renderMplay();return}
+  if(b=g('[data-j]')){cur.i=+b.dataset.j;mSave();renderMplay();window.scrollTo(0,0);return}
+  if(g('#msub')){cur.ask=true;renderMplay();window.scrollTo(0,0);return}
+  if(g('#mcont')){cur.ask=false;renderMplay();return}
+  if(g('#msub2')){finishMock()}
+});
+if(cur&&!cur.done)runTick();
+
 /* ========= ルーティング ========= */
-const VIEWS=['home','learn','quiz','cards','write'];
+const VIEWS=['home','learn','quiz','cards','write','mock'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
   document.body.dataset.view=v;
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  if(v==='home')renderHome();if(v==='quiz'&&!sess)renderQMenu();if(v==='cards'&&!csess)renderCMenu();if(v==='write')renderWMenu();
+  if(v==='home')renderHome();if(v==='quiz'&&!sess)renderQMenu();if(v==='cards'&&!csess)renderCMenu();if(v==='write')renderWMenu();if(v==='mock')renderMock();
   window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 setSync('この端末に保存中');
@@ -254,6 +402,7 @@ function merge(o){
   for(const k in (o.it||{})){const a=S.it[k],b=o.it[k];if(!a||(b.t||0)>(a.t||0))S.it[k]=b}
   for(const f of['mins','cnt','ok']){const x=o[f]||{};for(const d in x)S[f][d]=Math.max(S[f][d]||0,x[d]||0)}
   if((o.gt||0)>(S.gt||0)&&o.goal){S.goal=o.goal;S.gt=o.gt}
+  if(Array.isArray(o.mock)){const m=new Map((S.mock||[]).map(x=>[x.t,x]));o.mock.forEach(x=>{if(x&&x.t)m.set(x.t,x)});S.mock=[...m.values()].sort((a,b)=>a.t-b.t).slice(-30)}
 }
 async function pull(){
   const r=await fetch('/api/sync?id='+sid);
