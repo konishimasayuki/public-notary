@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>行政書士 1年合格ナビ</title>
+<meta name="theme-color" content="#c8341f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="行政書士ナビ">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17181c,#f1f0ee);--mut:light-dark(#62656d,#a6a7ad);--line:light-dark(#e6e4e0,#2b2b30);--soft:light-dark(#f6f4f1,#1c1c20);--acc:light-dark(#c8341f,#ff6a50);--accbg:light-dark(#c8341f,#8f2414);--ok:light-dark(#1f7a4d,#5fd39a);--ng:light-dark(#c8341f,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.25;margin:0}h2{font-size:22px;margin:28px 0 12px}h3{font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+a{color:inherit;text-decoration:none}
+.mut{color:var(--mut)}.sm{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--accbg);color:#fff;padding:22px 0 26px}
+header .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;font-weight:700}
+header .cd{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+header .num{font-size:64px;font-weight:900;line-height:1}
+header .num::after{content:"日";font-size:22px;margin-left:4px}
+header .cd span{font-size:15px;opacity:.92}
+#sync{font-size:13px;opacity:.85}
+</style>
+<header><div class="wrap">
+  <div class="top"><h1>行政書士 1年合格ナビ</h1><div id="sync">読み込み中…</div></div>
+  <div class="cd"><div class="num" id="days">—</div><span>本試験 2027年11月14日（日）まで<br><small>※例年11月第2日曜。正式日程は試験研究センターの発表で確認</small></span></div>
+</div></header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:700;gap:2px}
+nav.tabs a b{font-size:18px;font-weight:900;line-height:1}
+nav.tabs a[aria-current]{color:var(--acc)}
+.view{display:none}.view.on{display:block}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:var(--bg)}
+.soft{background:var(--soft);border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chips button{flex:none;border-radius:999px;font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--soft);border-radius:14px;padding:12px}
+.stats b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+</style>
+<nav class="tabs" id="tabs">
+  <a href="#home"><b>今</b>ホーム</a>
+  <a href="#learn"><b>講</b>入門講義</a>
+  <a href="#quiz"><b>○</b>一問一答</a>
+  <a href="#cards"><b>数</b>暗記</a>
+  <a href="#write"><b>記</b>記述式</a>
+</nav>
+
+<main class="wrap">
+
+<section class="view" id="v-home">
+  <div class="card soft" id="phase"></div>
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>学習時間</h3><span class="mut sm" id="hrs"></span></div>
+    <div class="bar" style="margin:10px 0"><i id="hbar" style="width:0"></i></div>
+    <div class="row">
+      <button class="btn" id="timer">タイマー開始</button>
+      <button data-add="15">+15分</button><button data-add="30">+30分</button><button data-add="60">+60分</button>
+    </div>
+    <p class="mut sm" style="margin:8px 0 0">目標は合計900時間（1日平均2.5時間）。テキストや講座で勉強した時間もここに足していく。</p>
+  </div>
+  <h2>科目別の仕上がり</h2>
+  <p class="mut sm" style="margin-top:-6px">配点が大きい行政法・民法で全体の6割強。ここを優先する。</p>
+  <div id="subj"></div>
+  <h2>1年のロードマップ</h2>
+  <div id="road"></div>
+  <div id="synccard"></div>
+</section>
+
+<section class="view" id="v-learn">
+  <h2>入門講義</h2>
+  <p class="mut">まったくの初学者向け。最初にここを順に読んでから、一問一答に進む。</p>
+  <div id="lessons"></div>
+</section>
+
+<section class="view" id="v-quiz">
+  <div id="qmenu">
+    <h2>一問一答（○×）</h2>
+    <p class="mut sm" style="margin-top:-6px">正解するたびに出題間隔が 1→3→7→14→30→60日 と伸びる。間違えると翌日にまた出る。</p>
+    <div class="chips" id="qchips"></div>
+    <div id="qmodes"></div>
+  </div>
+  <div id="qplay" hidden></div>
+</section>
+
+<section class="view" id="v-cards">
+  <div id="cmenu">
+    <h2>期間・数字の暗記カード</h2>
+    <p class="mut sm" style="margin-top:-6px">行政書士試験で狙われやすい「○日以内」「○分の1」をまとめた。同じく間隔反復で出し直す。</p>
+    <div id="cmodes"></div>
+    <h3 style="margin-top:20px">一覧</h3>
+    <div id="clist"></div>
+  </div>
+  <div id="cplay" hidden></div>
+</section>
+
+<section class="view" id="v-write">
+  <div id="wmenu">
+    <h2>記述式（40字）</h2>
+    <p class="mut sm" style="margin-top:-6px">本試験は1問20点×3問。問われたことに、決まった用語で、40字前後で答える練習。</p>
+    <div id="wlist"></div>
+  </div>
+  <div id="wplay" hidden></div>
+</section>
+
+</main>
+
+<style>
+.q{font-size:18px;font-weight:700;line-height:1.6;margin:8px 0 18px}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font-size:34px;font-weight:900;min-height:84px;border-radius:18px}
+.verdict{font-size:20px;font-weight:900;margin:16px 0 6px}
+.v-ok{color:var(--ok)}.v-ng{color:var(--ng)}
+.ref{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:8px}
+.ai{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:14px;margin-top:12px;font-size:15px}
+.flip{min-height:200px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:20px;font-weight:700}
+.flip .back{color:var(--acc);font-size:22px;margin-top:14px;white-space:pre-line}
+textarea{width:100%;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);min-height:110px}
+.kw{display:inline-block;margin:4px 6px 0 0;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.kw.y{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.kw.n{background:color-mix(in srgb,var(--ng) 14%,transparent);color:var(--ng)}
+.lesson summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+.lesson summary::after{content:"＋";color:var(--acc);font-weight:900}.lesson[open] summary::after{content:"－"}
+.lesson p,.lesson li{font-size:16px}.lesson ul{padding-left:1.2em}
+.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.step.now{background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:12px;padding:14px 10px;border-top-color:transparent}
+.step .m{font-weight:900;color:var(--acc);font-size:14px}
+.srow{margin:10px 0}.srow .row{justify-content:space-between}
+</style>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
