@@ -52,7 +52,7 @@ body:not([data-view=home]) header{padding-bottom:12px}
 </div></header>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:700;gap:2px}
 nav.tabs a b{display:none;font-size:18px;font-weight:900;line-height:1}nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current]{color:var(--acc)}
@@ -71,11 +71,10 @@ nav.tabs a[aria-current]{color:var(--acc)}
 </style>
 <nav class="tabs" id="tabs">
   <a href="#home"><b>今</b><span>ホーム</span></a>
-  <a href="#learn"><b>講</b><span>入門講義</span></a>
   <a href="#quiz"><b>問</b><span>一問一答</span></a>
   <a href="#cards"><b>暗</b><span>暗記</span></a>
-  <a href="#write"><b>記</b><span>記述式</span></a>
   <a href="#mock"><b>模</b><span>模試</span></a>
+  <a href="#pet"><b>相</b><span>相棒</span></a>
 </nav>
 
 <main class="wrap">
@@ -146,6 +145,8 @@ nav.tabs a[aria-current]{color:var(--acc)}
   <div id="mplay" hidden></div>
 </section>
 
+<section class="view" id="v-pet"></section>
+
 <section class="view" id="v-write">
   <div id="wmenu">
     <h2>記述式（40字）</h2>
@@ -156,6 +157,9 @@ nav.tabs a[aria-current]{color:var(--acc)}
 </section>
 
 </main>
+
+<div id="onb" hidden></div>
+<div id="evo" hidden></div>
 
 <style>
 .q{font-size:18px;font-weight:700;line-height:1.6;margin:8px 0 18px}

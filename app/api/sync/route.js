@@ -33,6 +33,16 @@ export async function PUT(req) {
     ok: body && typeof body.ok === 'object' ? body.ok : {},
     goal: Number.isFinite(body && body.goal) ? Math.max(5, Math.min(200, body.goal)) : 30,
     gt: Number.isFinite(body && body.gt) ? body.gt : 0,
+    pf: body && body.pf && typeof body.pf === 'object'
+      ? {
+          hero: body.pf.hero === 'f' ? 'f' : 'm',
+          pet: ['k', 'l', 'u'].includes(body.pf.pet) ? body.pf.pet : 'k',
+          nick: String(body.pf.nick || '').slice(0, 12),
+          sat: Number(body.pf.sat) || 0, satDay: String(body.pf.satDay || '').slice(0, 10),
+          love: Number(body.pf.love) || 0, spent: Number(body.pf.spent) || 0,
+          best: Number(body.pf.best) || 0, seen: Number(body.pf.seen) || 0, t: Number(body.pf.t) || 0,
+        }
+      : null,
     mock: Array.isArray(body && body.mock)
       ? body.mock.slice(-30).filter((x) => x && typeof x === 'object').map((x) => ({
           t: Number(x.t) || 0, n: String(x.n || '').slice(0, 30),
