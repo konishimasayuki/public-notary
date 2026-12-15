@@ -33,6 +33,16 @@ export async function PUT(req) {
     ok: body && typeof body.ok === 'object' ? body.ok : {},
     goal: Number.isFinite(body && body.goal) ? Math.max(5, Math.min(200, body.goal)) : 30,
     gt: Number.isFinite(body && body.gt) ? body.gt : 0,
+    mp: (() => {
+      const o = {};
+      const src = body && body.mp && typeof body.mp === 'object' ? body.mp : {};
+      for (const k of Object.keys(src).slice(0, 200)) {
+        if (!/^[a-z]{2,10}-\d{1,3}$/.test(k)) continue;
+        const v = src[k] || {};
+        o[k] = { c: Math.min(9999, Number(v.c) || 0), s: Math.min(3, Number(v.s) || 0), n: Math.min(9999, Number(v.n) || 0), t: Number(v.t) || 0 };
+      }
+      return o;
+    })(),
     pf: body && body.pf && typeof body.pf === 'object'
       ? {
           hero: body.pf.hero === 'f' ? 'f' : 'm',
@@ -40,6 +50,7 @@ export async function PUT(req) {
           nick: String(body.pf.nick || '').slice(0, 12),
           sat: Number(body.pf.sat) || 0, satDay: String(body.pf.satDay || '').slice(0, 10),
           love: Number(body.pf.love) || 0, spent: Number(body.pf.spent) || 0,
+          ov: Number(body.pf.ov) || 0,
           best: Number(body.pf.best) || 0, seen: Number(body.pf.seen) || 0, t: Number(body.pf.t) || 0,
         }
       : null,

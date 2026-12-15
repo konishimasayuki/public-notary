@@ -139,3 +139,24 @@
 #evo .big{font-size:44px;letter-spacing:.1em;color:#f6c46a;text-shadow:0 3px 0 #7a4512}
 #evo img{max-height:230px;max-width:90%;margin:16px auto;display:block;filter:drop-shadow(0 0 20px rgba(246,196,106,.55));animation:qbob 2.4s ease-in-out infinite}
 #evo button{font:inherit;min-height:54px;width:100%;margin-top:8px;font-size:18px;background:linear-gradient(#f6b552,#e8892a);border:0;color:#2a1a08;border-radius:6px;box-shadow:inset 0 -4px 0 #b4621a}
+
+/* ---------- ワールドマップ ---------- */
+:root[data-skin=quest] .wmap{position:relative;border:2px solid #e8912a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 22px rgba(232,145,42,.14);line-height:0}
+:root[data-skin=quest] .wmap>img:first-child{width:100%;height:auto;display:block}
+:root[data-skin=quest] .wn{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;background:none;border:0;min-height:0;min-width:0;cursor:pointer;font-family:inherit;line-height:1.2}
+:root[data-skin=quest] .wn i{font-style:normal;min-width:34px;min-height:34px;padding:0 6px;display:grid;place-items:center;font-size:12px;border-radius:50%;background:#221c17;color:#f6c46a;border:2px solid #f2a33a;box-shadow:0 2px 0 #000,0 0 0 2px rgba(0,0,0,.35)}
+:root[data-skin=quest] .wn span{font-size:11px;white-space:nowrap;padding:1px 6px;border-radius:3px;background:rgba(18,15,12,.86);color:#efe6d6}
+:root[data-skin=quest] .wn.full i{background:#3e7d3a;border-color:#9be28f;color:#fff}
+:root[data-skin=quest] .wn.sel i{box-shadow:0 0 0 3px #fff,0 0 14px #f6c46a}
+:root[data-skin=quest] .wn.cur i{animation:qbob 1.6s ease-in-out infinite}
+:root[data-skin=quest] .wn.boss i{background:#5b1d1d;border-color:#ff8a6a;font-size:16px}
+:root[data-skin=quest] .whero{position:absolute;width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#2a2118;border:2px solid #fff;transform:translate(-110%,-120%);pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+:root[data-skin=quest] .wpanel{margin-top:16px;padding:14px;background:#221c17;border:1.5px solid #3a3027;border-radius:6px}
+:root[data-skin=quest] .stg{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #3a3027}
+:root[data-skin=quest] .stg img{width:64px;height:48px;object-fit:contain}
+:root[data-skin=quest] .stg b{font-size:15px;display:block}
+:root[data-skin=quest] .stg small{color:var(--mut);font-size:12px}
+:root[data-skin=quest] .stg button{min-height:44px;min-width:64px;padding:0 14px;background:linear-gradient(#f6b552,#e8892a);border:0;color:#2a1a08;border-radius:6px;font-family:inherit;font-size:15px;box-shadow:inset 0 -3px 0 #b4621a}
+:root[data-skin=quest] .stg.clr button{background:#2e2620;color:var(--ink);box-shadow:none;border:1px solid #6b5b4b}
+:root[data-skin=quest] .stg.lock{opacity:.5}:root[data-skin=quest] .stg.lock img{filter:grayscale(1) brightness(.5)}
+:root[data-skin=quest] .stg .lk{font-size:20px;padding:0 14px}

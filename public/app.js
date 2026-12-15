@@ -8,7 +8,8 @@ const $=s=>document.querySelector(s);
 const INT=[0,1,3,7,14,30,60];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const len=s=>[...s.replace(/\s/g,'')].length;
-const IC={pet:'<circle cx="6.5" cy="10" r="1.9"/><circle cx="10.5" cy="6.2" r="1.9"/><circle cx="15.5" cy="6.2" r="1.9"/><circle cx="19" cy="10" r="1.9"/><path d="M12.8 11.5c-3 0-6 2.6-6 5.2 0 1.9 1.6 2.4 3 2.1 1-.2 1.9-.5 3-.5s2 .3 3 .5c1.4.3 3-.2 3-2.1 0-2.6-3-5.2-6-5.2z"/>',
+const IC={map:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+pet:'<circle cx="6.5" cy="10" r="1.9"/><circle cx="10.5" cy="6.2" r="1.9"/><circle cx="15.5" cy="6.2" r="1.9"/><circle cx="19" cy="10" r="1.9"/><path d="M12.8 11.5c-3 0-6 2.6-6 5.2 0 1.9 1.6 2.4 3 2.1 1-.2 1.9-.5 3-.5s2 .3 3 .5c1.4.3 3-.2 3-2.1 0-2.6-3-5.2-6-5.2z"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 learn:'<path d="M12 6.5C10.3 5 7.8 4.5 4 4.6v13.8c3.8-.1 6.3.4 8 1.9 1.7-1.5 4.2-2 8-1.9V4.6c-3.8-.1-6.3.4-8 1.9z"/><path d="M12 6.5v13.8"/>',
 mock:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.8h5"/>',
@@ -19,7 +20,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 document.querySelectorAll('#tabs a').forEach(a=>a.insertAdjacentHTML('afterbegin',svg(a.getAttribute('href').slice(1))));
 
 /* ========= 状態 ========= */
-let S={it:{},mins:{},cnt:{},ok:{},goal:30,gt:0,mock:[],pf:null};
+let S={it:{},mins:{},cnt:{},ok:{},goal:30,gt:0,mock:[],pf:null,mp:{}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.it)S=Object.assign(S,r)}catch(e){}
 let ft=null,canPush=false,aiOn=false,sid=null;
 try{sid=localStorage.getItem(SIDKEY)}catch(e){}
@@ -69,7 +70,7 @@ function renderHome(){
     <div class="bar" style="margin-bottom:12px"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>
     <button class="btn" id="goauto" style="width:100%;min-height:52px;font-size:17px">おまかせ出題で始める</button>`;
   const dq=Q.filter(q=>isDue(q[0])).length,dc=[...CL,...N].filter(x=>isDue(x[0])).length;
-  $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0],['mock','模擬試験','5肢択一 20問・60分から',0],['pet','相棒の育成',`🪙${coinsLeft()} ・ ごはんをあげよう`,sat0()]]
+  $('#quick').innerHTML=[['map','ワールドマップ',`ダンジョン ${stages().length}か所・敵ごとの固定問題`,0],['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0],['mock','模擬試験','5肢択一 20問・60分から',0],['pet','相棒の育成',`🪙${coinsLeft()} ・ ごはんをあげよう`,sat0()]]
     .map(([k,t,sub,d])=>`<a href="#${k}"><span class="ic">${svg(k)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span>${d?`<span class="badge">復習 ${d}</span>`:''}</a>`).join('');
   renderQuest();
   const due=ALLITEMS().filter(x=>isDue(x[0])).length;
@@ -158,7 +159,8 @@ function checkEvo(){
 $('#evo').addEventListener('click',e=>{if(e.target.closest('#evook')){S.pf.seen=petStage(S.pf.best||0);S.pf.t=Date.now();persist();$('#evo').hidden=true;route()}});
 /* はじめて開いたとき：主人公→相棒の順に選ぶ */
 let onbStep=0,onbSel={hero:'m',pet:'k'},booted=false;
-function maybeOnb(){booted=true;if(!S.pf){onbStep=0;$('#onb').hidden=false;renderOnb()}}
+const ONB_V=2;
+function maybeOnb(){booted=true;if(!S.pf||(S.pf.ov||0)<ONB_V){if(S.pf){onbSel.hero=S.pf.hero;onbSel.pet=S.pf.pet}onbStep=0;$('#onb').hidden=false;renderOnb()}}
 function renderOnb(){
   const el=$('#onb');
   if(onbStep===0){
@@ -181,10 +183,87 @@ $('#onb').addEventListener('click',e=>{
   const p=e.target.closest('[data-op]');if(p){const n=$('#onick')?$('#onick').value:'';onbSel.pet=p.dataset.op;renderOnb();$('#onick').value=n;return}
   if(e.target.closest('#onext')){onbStep=1;renderOnb();$('#onb').scrollTop=0;return}
   if(e.target.closest('#ostart')){
-    S.pf={hero:onbSel.hero,pet:onbSel.pet,nick:($('#onick').value||'').trim().slice(0,12),sat:7,satDay:today(),love:0,spent:0,best:streak(),seen:petStage(streak()),t:Date.now()};
+    const nk=($('#onick').value||'').trim().slice(0,12),old=S.pf;
+    S.pf=old?Object.assign({},old,{hero:onbSel.hero,pet:onbSel.pet,nick:nk||(old.pet===onbSel.pet?old.nick:''),ov:ONB_V,t:Date.now()})
+      :{hero:onbSel.hero,pet:onbSel.pet,nick:nk,sat:7,satDay:today(),love:0,spent:0,best:streak(),seen:petStage(streak()),ov:ONB_V,t:Date.now()};
     persist();$('#onb').hidden=true;route();
   }
 });
+
+/* ========= ワールドマップ・ダンジョン（敵ごとに固定の問題） ========= */
+const AREAS=[
+ {k:'kiso',nm:'知恵の書庫',x:.50,y:.775,bs:['golem','書庫の守護者 ルーンゴーレム']},
+ {k:'kenpo',nm:'歯車の港町',x:.80,y:.625,bs:['minotaur','迷宮の戦士 ミノタウロス']},
+ {k:'shoho',nm:'紫紺の古城',x:.15,y:.50,bs:['e_pk','紫紺の騎士']},
+ {k:'chishiki',nm:'水晶の祭壇',x:.49,y:.40,bs:['e_crys','水晶の守護者']},
+ {k:'minpo',nm:'灼熱の城塞',x:.15,y:.245,bs:['e_fd','灼熱の炎竜']},
+ {k:'gyosei',nm:'天空の王城',x:.52,y:.115,bs:['e_gk','天空の黄金騎士']},
+ {k:'boss',nm:'最終試練',x:.87,y:.195}
+];
+const EN={5:[['e_ghost','ゴースト']],8:[['e_imp','ファイアインプ']],10:[['e_liz','ゴールデンリザード'],['golem','ルーンゴーレム']],12:[['e_dk','暗黒騎士']],15:[['e_rk','紅蓮の守護騎士']]};
+const PAT=[5,8,10,10,12,15];
+let STG=null;
+function stages(){
+  if(STG)return STG;STG=[];
+  for(const a of AREAS){if(a.k==='boss')continue;
+    const un=[];Q.forEach(q=>{if(q[1]===a.k&&!un.includes(q[2]))un.push(q[2])});
+    const items=un.flatMap(u=>Q.filter(q=>q[1]===a.k&&q[2]===u));
+    let r=items.length,sz=[],n=0;
+    while(r>=11){const x=PAT[n++%PAT.length];sz.push(x);r-=x}
+    if(r<9&&sz.length>1)r+=sz.pop();
+    sz.push(r);let p=0,ei=0;
+    sz.forEach((c,i)=>{
+      const boss=i===sz.length-1,pick=EN[c]||EN[c>12?15:c>10?12:c>8?10:c>5?8:5];
+      const e=boss?a.bs:pick[ei++%pick.length];
+      STG.push({id:a.k+'-'+(i+1),area:a.k,n:i+1,boss,ids:items.slice(p,p+c).map(q=>q[0]),size:c,h:boss?5:c<=8?3:c<=12?4:5,img:e[0],name:e[1],rank:boss?'ボス':c>=12?'強敵':'通常'});
+      p+=c});
+  }
+  return STG;
+}
+const mpOf=id=>(S.mp&&S.mp[id])||{c:0,s:0,n:0};
+const stageNext=st=>stages().find(x=>x.area===st.area&&x.n===st.n+1);
+const stageOpen=st=>st.n===1||mpOf(st.area+'-'+(st.n-1)).c>0;
+const areaProg=a=>{const ss=stages().filter(x=>x.area===a.k);return{ss,done:ss.filter(x=>mpOf(x.id).c>0).length}};
+const curArea=()=>AREAS.find(a=>a.k!=='boss'&&areaProg(a).done<areaProg(a).ss.length)||AREAS[5];
+let mapSel=null;
+function renderMap(){
+  const el=$('#v-map'),cur=curArea(),sel=AREAS.find(a=>a.k===mapSel)||cur,pf=S.pf||{hero:'m'};
+  const nodes=AREAS.map(a=>{
+    if(a.k==='boss')return `<button class="wn boss" data-area="boss" style="left:${a.x*100}%;top:${a.y*100}%"><i>👑</i><span>${a.nm}</span></button>`;
+    const p=areaProg(a),full=p.done===p.ss.length;
+    return `<button class="wn${a===sel?' sel':''}${a===cur?' cur':''}${full?' full':''}" data-area="${a.k}" style="left:${a.x*100}%;top:${a.y*100}%"><i>${full?'✔':p.done+'/'+p.ss.length}</i><span>${a.nm}</span></button>`}).join('');
+  const hero=`<img class="whero" src="${heroImg(pf.hero)}" alt="" style="left:${cur.x*100}%;top:${cur.y*100}%">`;
+  let panel='';
+  if(sel.k!=='boss'){const p=areaProg(sel);
+    panel=`<div class="wpanel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${sel.nm}</h3><span class="tag">${SUB[sel.k]} ・ ${p.done}/${p.ss.length}</span></div>
+    <p class="sm mut" style="margin:6px 0 10px">敵ごとに出る問題と順番は決まっている。ライフが0になったら最初からやり直し。同じ問題を何度も解いて覚えよう。</p>
+    ${p.ss.map(x=>{const m=mpOf(x.id),op=stageOpen(x);
+      return `<div class="stg${op?'':' lock'}${m.c?' clr':''}"><img src="/quest/${x.img}.webp" alt=""><div><b>${x.n}. ${esc(x.name)}</b><small>${x.rank}・${x.size}問・${'♥'.repeat(x.h)}${m.c?'　'+'★'.repeat(m.s)+'☆'.repeat(3-m.s)+'　挑戦'+m.n+'回':''}</small></div>${op?`<button data-st="${x.id}">${m.c?'再戦':'挑戦'}</button>`:'<span class="lk">🔒</span>'}</div>`}).join('')}</div>`}
+  el.innerHTML=`<h2 style="margin-top:18px">ワールドマップ</h2><div class="wmap"><img src="/quest/map.webp" alt="ワールドマップ">${nodes}${hero}</div>${panel}`;
+}
+$('#v-map').addEventListener('click',e=>{
+  const a=e.target.closest('[data-area]');
+  if(a){if(a.dataset.area==='boss'){location.hash='#mock';return}mapSel=a.dataset.area;renderMap();const p=document.querySelector('.wpanel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const b=e.target.closest('[data-st]');if(b){const st=stages().find(x=>x.id===b.dataset.st);if(st)startStage(st)}
+});
+function startStage(st){
+  const by=new Map(Q.map(q=>[q[0],q])),list=st.ids.map(i=>by.get(i)).filter(Boolean);
+  startQuiz(list,null,{stage:st,hearts:st.h,mon:[st.img,st.name,st.rank]});
+  if(location.hash!=='#quiz')location.hash='#quiz';else route();
+  window.scrollTo(0,0);
+}
+function stageEnd(){
+  const st=sess.stage,win=!sess.over,stars=sess.ng===0?3:sess.ng<=1?2:1,el=$('#qplay');
+  let first=false;
+  if(!sess.rec){sess.rec=1;S.mp=S.mp||{};const m=Object.assign({c:0,s:0,n:0},S.mp[st.id]);first=win&&!m.c;m.n++;if(win){m.c++;m.s=Math.max(m.s,stars)}m.t=Date.now();S.mp[st.id]=m;sess.first=first;persist()}
+  first=sess.first;const nx=stageNext(st);
+  el.innerHTML=`<div class="qonly qclear ${win?'win':'lose'}"><div class="big">${win?(st.boss?'BOSS 撃破！':'STAGE CLEAR'):'DEFEAT'}</div>
+   <div class="sm">${win?`${esc(st.name)}を倒した！`:'ライフがなくなった…'}</div><img src="/quest/${st.img}.webp" alt="" class="${win?'down':''}">
+   ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div><div class="sm mut">ノーミスで★3</div>${first&&nx?'<div class="sm" style="color:var(--acc)">次の敵が解放された！</div>':''}`
+     :`<div class="sm mut">正解 ${sess.ok}／${sess.list.length}問。同じ問題が同じ順番で出る。間違えた問題は明日の復習にも出る。</div>`}</div>
+   <h2 class="qhide">${win?'クリア':'やり直し'}</h2>
+   <div class="row" style="margin-top:14px;flex-wrap:wrap">${win?(nx?'<button class="btn" id="snext">次の敵へ</button><button id="sretry">もう一度</button>':'<button class="btn" id="smap">マップへ</button><button id="sretry">もう一度</button>'):'<button class="btn" id="sretry">最初から再挑戦</button>'}${win&&nx?'':''}<button id="smap">マップへ戻る</button></div>`;
+}
 
 /* ========= ホームのクエスト画面 ========= */
 const FLOORS=['kiso','kenpo','shoho','chishiki','minpo','gyosei'];
@@ -219,9 +298,9 @@ $('#v-home').addEventListener('click',e=>{
 const MON=[['golem','ルーンゴーレム','通常'],['minotaur','ラビリンスミノタウロス','強敵']];
 function battleHTML(){
   if(!sess.mon)sess.mon=sess.list.length>=20?MON[1]:MON[0];
-  const[img,nm,rk]=sess.mon,hp=Math.max(0,sess.list.length-sess.ok),lf=Math.max(0,3-sess.ng);
+  const[img,nm,rk]=sess.mon,hp=Math.max(0,sess.list.length-sess.ok),H=sess.hearts||3,lf=Math.max(0,H-sess.ng);
   return `<div class="qonly qbattle"><img src="/quest/${img}.webp" alt="${nm}" class="${hp?'':'down'}"><div class="bi"><div class="row" style="justify-content:space-between"><b>${nm}</b><span class="tag">${rk}</span></div>
-  <div class="hp"><i style="width:${hp/sess.list.length*100}%"></i></div><div class="row sm" style="justify-content:space-between"><span>HP ${hp} / ${sess.list.length}</span><span class="hearts">冒険者 ${'♥'.repeat(lf)}${'♡'.repeat(3-lf)}</span></div></div></div>`;
+  <div class="hp"><i style="width:${hp/sess.list.length*100}%"></i></div><div class="row sm" style="justify-content:space-between"><span>HP ${hp} / ${sess.list.length}</span><span class="hearts">冒険者 ${'♥'.repeat(lf)}${'♡'.repeat(H-lf)}</span></div></div></div>`;
 }
 function clearHTML(){
   const r=sess.ok/sess.list.length,win=r>=.6,stars=r>=.9?3:r>=.75?2:1;
@@ -244,7 +323,7 @@ function buildAuto(P,n){
   if(list.length<n){const u=new Set(list.map(q=>q[0]));list=list.concat(shuffle(P.filter(q=>!u.has(q[0])&&status(q[0])!=='perfect')).slice(0,n-list.length))}
   return shuffle(list);
 }
-function startQuiz(list,again){sess={list,i:0,ok:0,ng:0,ans:null,again};$('#qmenu').hidden=true;$('#qplay').hidden=false;renderQ()}
+function startQuiz(list,again,x){sess=Object.assign({list,i:0,ok:0,ng:0,ans:null,again},x||{});$('#qmenu').hidden=true;$('#qplay').hidden=false;renderQ()}
 function renderQMenu(){
   $('#qchips').innerHTML=[['all','すべて'],...Object.entries(SUB)].map(([k,v])=>`<button data-s="${k}" aria-pressed="${qsub===k}">${v}</button>`).join('');
   const P=qpool(),due=P.filter(q=>isDue(q[0])),fresh=P.filter(q=>!S.it[q[0]]),weak=P.filter(q=>['redo','unsure'].includes(status(q[0])));
@@ -264,6 +343,7 @@ $('#qmenu').addEventListener('click',e=>{
 });
 function renderQ(){
   const el=$('#qplay');
+  if(sess.stage&&(sess.over||sess.i>=sess.list.length)){stageEnd();return}
   if(sess.i>=sess.list.length){
     el.innerHTML=`${clearHTML()}<h2 class="qhide">おつかれさま</h2><div class="stats"><div><b>${sess.list.length}</b><span class="sm mut">解いた</span></div><div><b style="color:var(--ok)">${sess.ok}</b><span class="sm mut">正解</span></div><div><b style="color:var(--ng)">${sess.ng}</b><span class="sm mut">不正解</span></div></div>
     <p class="mut">間違えた問題は明日の「今日の復習」に出てくる。</p>
@@ -275,7 +355,7 @@ function renderQ(){
   <div class="row" style="margin-top:16px"><button id="qback">中断する</button></div>`;
 }
 $('#qplay').addEventListener('click',async e=>{
-  if(e.target.closest('#qback')){sess=null;$('#qplay').hidden=true;$('#qmenu').hidden=false;renderQMenu();renderHome();return}
+  if(e.target.closest('#qback')){const wasSt=sess&&sess.stage;sess=null;if(wasSt){$('#qplay').hidden=true;$('#qmenu').hidden=false;location.hash='#map';return}$('#qplay').hidden=true;$('#qmenu').hidden=false;renderQMenu();renderHome();return}
   if(e.target.closest('#qagain')){const l=sess.again();if(l.length)startQuiz(l,sess.again);return}
   const a=e.target.closest('[data-a]'),q=sess&&sess.list[sess.i];
   if(a&&sess.ans===null){const ok=+a.dataset.a===q[4];sess.ans=ok;ok?sess.ok++:sess.ng++;grade(q[0],ok);{const bt=document.querySelector('.qbattle');if(bt)bt.outerHTML=battleHTML()}
@@ -283,7 +363,10 @@ $('#qplay').addEventListener('click',async e=>{
     $('#qres').innerHTML=`<div class="card soft expl"><div class="verdict ${ok?'v-ok':'v-ng'}">${ok?'正解':'不正解'}　答えは${q[4]?'○':'×'}</div><p style="margin:4px 0">${esc(q[5])}</p><span class="ref">${esc(q[6])}</span></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="qnext">次へ</button>${aiOn?'<button id="qai">AIにくわしく聞く</button>':''}</div><div id="qaiout"></div>`;
     $('#qnext').focus();return}
-  if(e.target.closest('#qnext')){sess.i++;sess.ans=null;renderQ();return}
+  if(e.target.closest('#qnext')){sess.i++;sess.ans=null;if(sess.stage&&sess.ng>=sess.hearts)sess.over=true;renderQ();return}
+  if(e.target.closest('#sretry')){startStage(sess.stage);return}
+  if(e.target.closest('#snext')){const nx=stageNext(sess.stage);if(nx)startStage(nx);return}
+  if(e.target.closest('#smap')){sess=null;$('#qplay').hidden=true;$('#qmenu').hidden=false;location.hash='#map';return}
   if(e.target.closest('#qai')){const out=$('#qaiout'),btn=$('#qai');btn.disabled=true;out.className='ai';out.textContent='考え中…';
     try{out.textContent=await ai('explain',{q:q[3],a:q[4]?'○':'×',n:q[5],r:q[6]})}catch(err){out.textContent=err.message}
     btn.disabled=false}
@@ -504,13 +587,13 @@ $('#v-mock').addEventListener('click',e=>{
 if(cur&&!cur.done)runTick();
 
 /* ========= ルーティング ========= */
-const VIEWS=['home','learn','quiz','cards','write','mock','pet'];
-const tabOf=v=>v==='learn'||v==='write'?'home':v;
+const VIEWS=['home','learn','quiz','cards','write','mock','pet','map'];
+const tabOf=v=>v==='learn'||v==='write'?'home':v==='quiz'&&sess&&sess.stage?'map':v==='quiz'?'home':v;
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
   document.body.dataset.view=v;
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tabOf(v)));
-  if(v==='home')renderHome();if(v==='quiz'&&!sess)renderQMenu();if(v==='cards'&&!csess)renderCMenu();if(v==='write')renderWMenu();if(v==='pet')renderPet();if(v==='mock')renderMock();
+  if(v==='home')renderHome();if(v==='quiz'&&!sess)renderQMenu();if(v==='cards'&&!csess)renderCMenu();if(v==='write')renderWMenu();if(v==='pet')renderPet();if(v==='map')renderMap();if(v==='mock')renderMock();
   syncBest();checkEvo();
   window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
@@ -528,6 +611,7 @@ function merge(o){
   for(const k in (o.it||{})){const a=S.it[k],b=o.it[k];if(!a||(b.t||0)>(a.t||0))S.it[k]=b}
   for(const f of['mins','cnt','ok']){const x=o[f]||{};for(const d in x)S[f][d]=Math.max(S[f][d]||0,x[d]||0)}
   if((o.gt||0)>(S.gt||0)&&o.goal){S.goal=o.goal;S.gt=o.gt}
+  if(o.mp){S.mp=S.mp||{};for(const k in o.mp){const a=S.mp[k],b=o.mp[k];if(!a||(b.t||0)>(a.t||0))S.mp[k]=b}}
   if(o.pf&&(!S.pf||(o.pf.t||0)>(S.pf.t||0)))S.pf=o.pf;
   if(Array.isArray(o.mock)){const m=new Map((S.mock||[]).map(x=>[x.t,x]));o.mock.forEach(x=>{if(x&&x.t)m.set(x.t,x)});S.mock=[...m.values()].sort((a,b)=>a.t-b.t).slice(-30)}
 }
