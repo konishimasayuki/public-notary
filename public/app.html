@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-skin="quest">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>行政書士 1年合格ナビ</title>
-<meta name="theme-color" content="#ffffff">
+<title>行政書士クエスト</title>
+<meta name="theme-color" content="#120f0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="行政書士ナビ">
+<meta name="apple-mobile-web-app-title" content="行政書士クエスト">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho:wght@600;800&family=Outfit:wght@300;600;700&family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.skin=localStorage.getItem('gyosei-skin')||'smart'}catch(e){document.documentElement.dataset.skin='smart'}</script>
-<link rel="stylesheet" href="/skins.css">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quest.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17181c,#f1f0ee);--mut:light-dark(#62656d,#a6a7ad);--line:light-dark(#e6e4e0,#2b2b30);--soft:light-dark(#f6f4f1,#1c1c20);--acc:light-dark(#c8341f,#ff6a50);--accbg:light-dark(#c8341f,#8f2414);--ok:light-dark(#1f7a4d,#5fd39a);--ng:light-dark(#c8341f,#ff7a63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -44,13 +43,10 @@ header .cdd{grid-row:2;font-size:14px;opacity:.92;padding-bottom:6px}
 header .cdn{grid-column:1/-1;font-size:11px;opacity:.7;margin-top:6px}
 body:not([data-view=home]) header .cd{display:none}
 body:not([data-view=home]) header{padding-bottom:12px}
-.skinbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 13px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);border:1px solid color-mix(in srgb,currentColor 28%,transparent);color:inherit;font-size:13px;font-weight:700}
-.skinbtn svg{width:18px;height:18px}
 </style>
 <header><div class="wrap">
   <div class="top">
-    <div><h1><span class="logo" aria-hidden="true">行</span>行政書士 1年合格ナビ</h1><div id="sync">読み込み中…</div></div>
-    <button class="skinbtn" id="skinbtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.9-1.4-.9-2.4 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10" cy="7.3" r="1.1" fill="currentColor"/><circle cx="14.6" cy="7.3" r="1.1" fill="currentColor"/></svg>デザイン</button>
+    <div><h1><span class="logo" aria-hidden="true">行</span>行政書士クエスト</h1><div id="sync">読み込み中…</div></div>
   </div>
   <div class="cd"><div class="cdl">本試験まであと</div><div class="num" id="days">—</div><span class="cdd">2027年11月14日（日）</span><small class="cdn">※例年11月第2日曜。正式日程は試験研究センターの発表で確認</small></div>
 </div></header>
@@ -91,12 +87,8 @@ nav.tabs a[aria-current]{color:var(--acc)}
   <div class="qonly qparty" id="qparty"></div>
   <div class="qonly card" id="qquests"></div>
   <button class="qonly btn qgo" id="qgo">⚔ ダンジョンへ潜る</button>
-  <h2 class="qonly">冒険メニュー</h2>
   <div class="card" id="goalcard"></div>
-  <div class="tonly card" id="strows"></div>
-  <div class="tonly" id="qswrap"><h2>クイックスタート</h2><div id="qs"></div></div>
-  <div class="tonly" id="stwrap"><h2>学習状況から問題を確認</h2><div id="stlist"></div></div>
-  <h2 class="tonly">学習メニュー</h2>
+  <h2 class="qonly">冒険メニュー</h2>
   <div class="quick" id="quick"></div>
   <div class="stats" id="stats"></div>
   <div class="card soft" id="phase"></div>
@@ -110,7 +102,7 @@ nav.tabs a[aria-current]{color:var(--acc)}
     </div>
     <p class="mut sm" style="margin:8px 0 0">目標は合計900時間（1日平均2.5時間）。テキストや講座で勉強した時間もここに足していく。</p>
   </div>
-  <h2 class="h-overall">理解度の内訳</h2>
+  <h2>理解度の内訳</h2>
   <div class="card" id="overall"></div>
   <h2>科目別</h2>
   <p class="mut sm" style="margin-top:-6px">配点が大きい行政法・民法で全体の6割強。ここを優先する。</p>
@@ -207,7 +199,7 @@ mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padd
 .sess{display:flex;gap:8px;align-items:center}.sess .bar{flex:1}
 </style>
 <style>
-.tonly,.qonly{display:none}
+.qonly{display:none}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .quick a{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--card,var(--bg));border:1px solid var(--line)}
 .quick .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);flex:none}
@@ -249,26 +241,8 @@ mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padd
 .expl .verdict{margin-top:0}
 #qnext{flex:1 1 100%;min-height:56px;font-size:17px}#qai{flex:1 1 auto}
 .ox button:disabled{opacity:.4}.ox button:disabled[style*=border-color]{opacity:1}
-#subj .srow:first-child{margin-top:0}#subj .srow:last-child{margin-bottom:0}
-dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:90vh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));background:var(--card,var(--bg));color:var(--ink)}
-dialog.sheet::backdrop{background:rgba(10,12,20,.5)}
-.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
-.skinopt{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:14px;align-items:center;width:100%;text-align:left;padding:10px;margin:8px 0;border:2px solid var(--line);border-radius:18px;background:var(--card,var(--bg));color:var(--ink)}
-.skinopt[aria-pressed=true]{border-color:var(--acc)}
-.skinopt .chk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:transparent;border:2px solid var(--line)}
-.skinopt[aria-pressed=true] .chk{background:var(--acc);border-color:var(--acc);color:#fff}
-.skinopt b{display:block;font-size:16px}.skinopt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px}
-.pv{height:108px;border-radius:12px;overflow:hidden;padding:7px;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(0,0,0,.1)}
-.pvh{white-space:nowrap;border-radius:7px;padding:6px 8px;font-weight:800;font-size:24px;line-height:1}.pvh small{font-size:10px;margin-left:2px}
-.pvc{border-radius:7px;padding:7px 6px;display:flex;flex-direction:column;gap:4px}.pvc i{display:block;height:5px;border-radius:9px}
-.pvb{border-radius:7px;font-size:10px;font-weight:800;text-align:center;padding:5px 0;margin-top:auto}
+#subj .srow:first-child{margin-top:0}#subj .srow:last-child{margin-bottom:0} 
 </style>
-<dialog id="skinsheet" class="sheet" aria-labelledby="skinttl">
-  <div class="grab" aria-hidden="true"></div>
-  <div class="row" style="justify-content:space-between"><h3 id="skinttl" style="font-size:19px">デザインを選ぶ</h3><button id="skinclose">閉じる</button></div>
-  <p class="sm mut" style="margin:6px 0 0">見た目だけが変わる。進み具合はそのまま。</p>
-  <div id="skinlist"></div>
-</dialog>
 <script src="/data.js" defer></script>
 <script src="/data-more.js" defer></script>
 <script src="/data-extra.js" defer></script>

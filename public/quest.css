@@ -1,0 +1,92 @@
+/* 行政書士クエスト（黒茶×金のRPG風） */
+:root[data-skin=quest]{color-scheme:dark;--bg:#17130f;--card:#221c17;--ink:#efe6d6;--mut:#a8998a;--line:#3a3027;--soft:#2b241d;--acc:#f2a33a;--accbg:#e8912a;--ok:#6cc070;--ng:#e8643f;--s-perfect:#6aa8ff;--s-ok:#6cc070;--s-unsure:#f2c14e;--s-redo:#e8643f;--s-new:#4a4038}
+:root[data-skin=quest] body{font-family:"DotGothic16","Zen Kaku Gothic New",sans-serif;font-weight:400;letter-spacing:.02em;background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:22px 22px}
+:root[data-skin=quest] h1,:root[data-skin=quest] h2,:root[data-skin=quest] h3,:root[data-skin=quest] b,:root[data-skin=quest] .verdict{font-weight:400}
+:root[data-skin=quest] header{background:#120f0c;color:var(--ink);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+:root[data-skin=quest] header .logo{background:linear-gradient(#f6b552,#e8892a);color:#2a1a08;border-radius:4px}
+:root[data-skin=quest] header .cd{display:none}
+:root[data-skin=quest] #sync{color:var(--mut);opacity:1}
+:root[data-skin=quest] .skinbtn{border-color:#e8912a;color:#f2c27a;background:transparent;border-radius:4px}
+:root[data-skin=quest] .qonly{display:block}
+:root[data-skin=quest] .qhide,:root[data-skin=quest] #goalcard,:root[data-skin=quest] #stats{display:none}
+:root[data-skin=quest] .qbanner{margin:12px 0 0;border-radius:10px;overflow:hidden;height:300px;border:2px solid #e8912a;box-shadow:0 0 0 2px #000,0 10px 30px rgba(0,0,0,.5);position:relative}
+:root[data-skin=quest] .qbanner img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block}
+:root[data-skin=quest] .qbanner::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,rgba(23,19,15,.85))}
+:root[data-skin=quest] .qstat{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+:root[data-skin=quest] .fire{background:linear-gradient(#f6b552,#e8892a);color:#2a1a08;padding:5px 14px;border-radius:4px;box-shadow:inset 0 -3px 0 #b4621a}
+:root[data-skin=quest] .card{background:#221c17;border:1.5px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+:root[data-skin=quest] .card.soft{background:#2a2219;border-color:#4a3b2c}
+:root[data-skin=quest] .qtower{border:2px solid #e8912a;box-shadow:0 0 0 1px #000,0 0 22px rgba(232,145,42,.14)}
+:root[data-skin=quest] .qlab{color:#f2a33a}
+:root[data-skin=quest] .qmis{font-size:20px;line-height:1.45;margin:6px 0 12px}
+:root[data-skin=quest] .floors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+:root[data-skin=quest] .fl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 0;border-radius:4px;background:#17130f;border:1.5px solid #3a3027;font-size:16px}
+:root[data-skin=quest] .fl small{font-size:11px;color:var(--mut)}
+:root[data-skin=quest] .fl.clr span{color:#6cc070}
+:root[data-skin=quest] .fl.now{border:2px solid #f2a33a;background:#2b2116;box-shadow:0 0 12px rgba(242,163,58,.35)}
+:root[data-skin=quest] .fl.lock{opacity:.55}
+:root[data-skin=quest] .fl.boss small{color:#e8643f}
+:root[data-skin=quest] .qparty{margin:18px 0 6px}
+:root[data-skin=quest] .chars{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:160px}
+:root[data-skin=quest] .chars img{height:150px;width:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+:root[data-skin=quest] .chars .fox{height:84px;margin-bottom:6px;animation:qbob 2.6s ease-in-out infinite}
+:root[data-skin=quest] .flame{font-size:22px;margin-bottom:8px;animation:qflick 1.4s ease-in-out infinite}
+@keyframes qbob{50%{transform:translateY(-6px)}}
+@keyframes qflick{50%{opacity:.6;transform:scale(.92)}}
+:root[data-skin=quest] .gauges{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13px}
+:root[data-skin=quest] .gauges .g{height:14px;background:#0f0c0a;border:1px solid #3a3027;border-radius:2px;overflow:hidden}
+:root[data-skin=quest] .gauges .g i{display:block;height:100%}
+:root[data-skin=quest] .qq{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #2f271f}
+:root[data-skin=quest] .qq:first-of-type{border-top:0}
+:root[data-skin=quest] .qq .ck{width:22px;height:22px;border:1.5px solid #6b5b4b;border-radius:3px;display:grid;place-items:center;color:#2a1a08;font-size:14px}
+:root[data-skin=quest] .qq.ok .ck{background:#f2a33a;border-color:#f2a33a}
+:root[data-skin=quest] .qq.ok>span:nth-child(2){color:var(--mut)}
+:root[data-skin=quest] .rw{font-size:12px;color:#f2a33a}
+:root[data-skin=quest] .gbtn{min-width:38px!important;min-height:34px!important;padding:0 8px!important}
+:root[data-skin=quest] :where(button:not(.skinbtn,.blank,.skinopt)){background:#2b241d;border:1.5px solid #4a3d31;color:var(--ink);border-radius:5px}
+:root[data-skin=quest] .btn{background:linear-gradient(#f6b552,#e8892a);border:0;color:#2a1a08;border-radius:6px;box-shadow:inset 0 -4px 0 #b4621a,0 2px 0 #000}
+:root[data-skin=quest] .btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #b4621a}
+:root[data-skin=quest] .qgo{width:100%;min-height:62px;font-size:21px;margin:14px 0 4px;letter-spacing:.06em}
+:root[data-skin=quest] h2{color:#f2c27a;font-size:18px}
+:root[data-skin=quest] .bar{background:#0f0c0a;border:1px solid #3a3027;border-radius:2px;height:12px}:root[data-skin=quest] .bar i{background:#f2a33a;border-radius:0}
+:root[data-skin=quest] .stk{border-radius:2px}
+:root[data-skin=quest] .chips button[aria-pressed=true]{background:#e8912a;border-color:#e8912a;color:#1b130b}
+:root[data-skin=quest] nav.tabs{background:#120f0c;border-top:1px solid var(--line)}
+:root[data-skin=quest] nav.tabs a{color:#8a7b6c}
+:root[data-skin=quest] nav.tabs a[aria-current]{color:#f2a33a;background:#2a2118;box-shadow:inset 0 3px 0 #f2a33a}
+:root[data-skin=quest] .qcard{background:#efe3c8;color:#2a2118;border:2px solid #e8912a;border-radius:6px}
+:root[data-skin=quest] .qcard .mut{color:#7a6650}
+:root[data-skin=quest] .ox button[data-a]{background:#221c17;border:1.5px solid #4a3d31;font-size:40px;border-radius:6px}
+:root[data-skin=quest] .ox button[data-a="1"]{color:#6aa8ff}:root[data-skin=quest] .ox button[data-a="0"]{color:#e8643f}
+:root[data-skin=quest] .card.expl{background:#221c17;border-left:3px solid #f2a33a}
+:root[data-skin=quest] .ref{border-color:#4a3d31}
+:root[data-skin=quest] mark{background:rgba(242,163,58,.3)}
+:root[data-skin=quest] .blank:not(.on){background:#17130f;border-color:#6b5b4b;color:#a8998a}
+:root[data-skin=quest] textarea,:root[data-skin=quest] #codein{background:#17130f!important}
+:root[data-skin=quest] .ai{background:#2b241d}
+:root[data-skin=quest] dialog.sheet{background:#221c17}
+:root[data-skin=quest] .step{border-top-color:var(--line)}:root[data-skin=quest] .step.now{background:#2b2116}:root[data-skin=quest] .step .m{color:#f2a33a}
+:root[data-skin=quest] .quick a{background:#221c17;border:1.5px solid var(--line);border-radius:6px}
+:root[data-skin=quest] .quick .ic{background:#2b2116;color:#f2a33a;border-radius:4px}
+:root[data-skin=quest] .wk .col{background:#0f0c0a;border-radius:2px}:root[data-skin=quest] .wk .col i{background:#f2a33a}
+:root[data-skin=quest] .opt{background:#221c17;border-color:#3a3027;border-radius:6px}
+:root[data-skin=quest] .opt b{border-radius:3px;background:#2b241d}
+:root[data-skin=quest] .qbattle{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px;padding:10px 12px;background:#221c17;border:1.5px solid #3a3027;border-radius:6px}
+:root[data-skin=quest] .qbattle img{width:96px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:filter .3s}
+:root[data-skin=quest] .qbattle img.down,:root[data-skin=quest] .qclear img.down{filter:grayscale(1) brightness(.6)}
+:root[data-skin=quest] .qbattle b{font-size:17px}
+:root[data-skin=quest] .qbattle .tag{font-size:11px;border:1px solid #6b5b4b;border-radius:3px;padding:0 6px;color:var(--mut)}
+:root[data-skin=quest] .hp{height:12px;background:#0f0c0a;border:1px solid #3a3027;border-radius:2px;margin:6px 0 4px;overflow:hidden}
+:root[data-skin=quest] .hp i{display:block;height:100%;background:linear-gradient(#f07a4f,#d4502c);transition:width .4s}
+:root[data-skin=quest] .hearts{color:#e8643f}
+:root[data-skin=quest] .qclear{text-align:center;padding:26px 12px 18px;margin-top:14px;border-radius:8px;background:radial-gradient(circle at 50% 30%,rgba(242,163,58,.22),transparent 65%),repeating-conic-gradient(from 0deg at 50% 32%,rgba(242,163,58,.07) 0 8deg,transparent 8deg 16deg),#1b1510;border:2px solid #e8912a}
+:root[data-skin=quest] .qclear.lose{border-color:#4a3d31;background:#1b1510}
+:root[data-skin=quest] .qclear .big{font-size:40px;letter-spacing:.08em;color:#f6c46a;text-shadow:0 3px 0 #7a4512}
+:root[data-skin=quest] .qclear.lose .big{color:#a8998a;text-shadow:none}
+:root[data-skin=quest] .qclear img{width:170px;height:auto;margin:12px auto 4px;display:block}
+:root[data-skin=quest] .stars{font-size:40px;color:#f6c46a;letter-spacing:.12em;line-height:1.2}:root[data-skin=quest] .stars span{color:#3a3027}
+:root[data-skin=quest] .rw2{display:flex;justify-content:space-between;margin:14px 4px 0;padding:12px 14px;border:1.5px solid #3a3027;border-radius:6px;background:#221c17}
+:root[data-skin=quest] .rw2 b{color:#f6c46a;font-size:20px}
+:root[data-skin=quest] .qboss{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-top:16px;border:2px solid #e8643f}
+:root[data-skin=quest] .qboss img{width:120px;height:auto}
+:root[data-skin=quest] .mbar{background:#17130f}
