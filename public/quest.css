@@ -9,9 +9,8 @@
 :root[data-skin=quest] .skinbtn{border-color:#e8912a;color:#f2c27a;background:transparent;border-radius:4px}
 :root[data-skin=quest] .qonly{display:block}
 :root[data-skin=quest] .qhide,:root[data-skin=quest] #goalcard,:root[data-skin=quest] #stats{display:none}
-:root[data-skin=quest] .qbanner{margin:12px 0 0;border-radius:10px;overflow:hidden;height:300px;border:2px solid #e8912a;box-shadow:0 0 0 2px #000,0 10px 30px rgba(0,0,0,.5);position:relative}
-:root[data-skin=quest] .qbanner img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block}
-:root[data-skin=quest] .qbanner::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,rgba(23,19,15,.85))}
+:root[data-skin=quest] .qbanner{margin:10px auto 0;max-width:360px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
+:root[data-skin=quest] .qbanner img{width:100%;height:auto;display:block}
 :root[data-skin=quest] .qstat{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
 :root[data-skin=quest] .fire{background:linear-gradient(#f6b552,#e8892a);color:#2a1a08;padding:5px 14px;border-radius:4px;box-shadow:inset 0 -3px 0 #b4621a}
 :root[data-skin=quest] .card{background:#221c17;border:1.5px solid var(--line);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
