@@ -79,7 +79,7 @@ function renderHome(){
   const dq=Q.filter(q=>isDue(q[0])).length,dc=[...CL,...N].filter(x=>isDue(x[0])).length;
   $('#quick').innerHTML=[['quiz','一問一答',`○× ${Q.length}問`,dq],['cards','暗記カード',`空欄・数値 ${CL.length+N.length}枚`,dc],['write','記述式',`40字 ${W.length}問`,0],['learn','入門講義',`全${L.length}講`,0],['mock','模擬試験','5肢択一 20問・60分から',0]]
     .map(([k,t,sub,d])=>`<a href="#${k}"><span class="ic">${svg(k)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span>${d?`<span class="badge">復習 ${d}</span>`:''}</a>`).join('');
-  renderTeal();
+  renderTeal();renderQuest();
   const due=ALLITEMS().filter(x=>isDue(x[0])).length;
   $('#stats').innerHTML=`<div><b>${done}</b><span class="sm mut">今日解いた数</span></div><div><b>${due}</b><span class="sm mut">復習待ち</span></div><div><b>${streak()}</b><span class="sm mut">連続日数</span></div>`;
   /* 週間 */
@@ -136,6 +136,48 @@ $('#v-home').addEventListener('click',e=>{
   if(b){const k=b.dataset.st;goQuiz(()=>shuffle(Q.filter(q=>status(q[0])===k)).slice(0,20))}
 });
 
+/* ========= クエスト用（行政書士クエスト〜合格の塔〜。他のデザインでは非表示） ========= */
+const FLOORS=['kiso','kenpo','shoho','chishiki','minpo','gyosei'];
+function questLv(){let exp=Object.values(S.ok).reduce((a,b)=>a+b,0)*10+Object.values(S.mins).reduce((a,b)=>a+b,0);
+  let lv=1,need=100;while(exp>=need){exp-=need;lv++;need=100+lv*40}return{lv,exp,need}}
+function floorInfo(){return FLOORS.map(k=>{const it=Q.filter(q=>q[1]===k),c=counts(it),got=c.ok+c.perfect;return{k,tot:it.length,got,p:it.length?got/it.length:0}})}
+function renderQuest(){
+  const days=Math.max(0,Math.ceil((EXAM-new Date(new Date().toDateString()))/864e5)),st=streak(),L=questLv();
+  $('#qstat').innerHTML=`<span class="fire">🔥 連続 ${st}日</span><span class="mut">Lv.${L.lv} ・ 試験まであと${days}日</span>`;
+  const F=floorInfo();let cur=F.findIndex(f=>f.p<.6);const boss=cur<0;if(boss)cur=F.length;
+  const f=F[Math.min(cur,F.length-1)];
+  $('#qtower').innerHTML=`<div class="sm qlab">🏰 合格の塔 ${boss?'最上階':(cur+1)+'F'}：${boss?'塔の守護者':SUB[f.k]}</div>
+    <div class="qmis">${boss?'模擬試験で6割をとって 塔の守護者を倒せ！':`${SUB[f.k]}の○× ${f.tot}問の6割を攻略して 次の階へ進め！`}</div>
+    <div class="floors">${F.map((x,i)=>`<button class="fl ${i<cur?'clr':i===cur?'now':'lock'}" data-fl="${x.k}" aria-label="${i+1}階 ${SUB[x.k]}"><span>${i<cur?'✔':i===cur?'⚔':'🔒'}</span><small>${i+1}F</small></button>`).join('')}<button class="fl boss ${boss?'now':'lock'}" data-fl="boss" aria-label="最上階 ボス"><span>👿</span><small>BOSS</small></button></div>
+    <div class="row sm mut" style="justify-content:space-between;margin-top:8px"><span>${boss?'すべての階を攻略済み':`${f.got} / ${f.tot}問（${Math.round(f.p*100)}%）`}</span><span>次の階まで 6割</span></div>`;
+  $('#qparty').innerHTML=`<div class="chars"><span class="flame">🔥</span><img src="/quest/hero.webp" alt="主人公" width="115" height="144"><img src="/quest/fox.webp" alt="相棒のキュリオン" width="100" height="86" class="fox"><span class="flame">🔥</span></div>
+    <div class="gauges"><span>EXP</span><div class="g"><i style="width:${L.exp/L.need*100}%;background:#5b9cf0"></i></div><span>${L.exp}/${L.need}</span>
+    <span>元気</span><div class="g"><i style="width:${Math.min(100,st/30*100)}%;background:#6cc070"></i></div><span>${st}日</span></div>`;
+  const done=S.cnt[today()]||0,goal=S.goal||30,due=ALLITEMS().filter(x=>isDue(x[0])).length,mins=S.mins[today()]||0;
+  const QS=[[`一問一答を${goal}問解く（${Math.min(done,goal)}/${goal}）`,done>=goal,true],[`復習待ちの敵をすべて倒す（残り${due}）`,due===0],[`30分の修行を記録する（${mins}分）`,mins>=30]];
+  $('#qquests').innerHTML=`<div class="row" style="justify-content:space-between"><h3>📜 今日のクエスト</h3><div class="row" style="gap:6px"><button class="gbtn" data-g="-5" aria-label="目標を5問減らす">−</button><button class="gbtn" data-g="5" aria-label="目標を5問増やす">＋</button></div></div>
+    ${QS.map(([t,ok])=>`<div class="qq${ok?' ok':''}"><span class="ck">${ok?'✔':''}</span><span>${t}</span><span class="rw">🪙+10</span></div>`).join('')}`;
+}
+$('#v-home').addEventListener('click',e=>{
+  if(e.target.closest('#qgo')){goQuiz(()=>buildAuto(Q,20));return}
+  const b=e.target.closest('[data-fl]');if(!b)return;
+  if(b.dataset.fl==='boss'){location.hash='#mock';return}
+  const k=b.dataset.fl;goQuiz(()=>pickBy(Q.filter(q=>q[1]===k),20));
+});
+const MON=[['golem','ルーンゴーレム','通常'],['minotaur','ラビリンスミノタウロス','強敵']];
+function battleHTML(){
+  if(!sess.mon)sess.mon=sess.list.length>=20?MON[1]:MON[0];
+  const[img,nm,rk]=sess.mon,hp=Math.max(0,sess.list.length-sess.ok),lf=Math.max(0,3-sess.ng);
+  return `<div class="qonly qbattle"><img src="/quest/${img}.webp" alt="${nm}" class="${hp?'':'down'}"><div class="bi"><div class="row" style="justify-content:space-between"><b>${nm}</b><span class="tag">${rk}</span></div>
+  <div class="hp"><i style="width:${hp/sess.list.length*100}%"></i></div><div class="row sm" style="justify-content:space-between"><span>HP ${hp} / ${sess.list.length}</span><span class="hearts">冒険者 ${'♥'.repeat(lf)}${'♡'.repeat(3-lf)}</span></div></div></div>`;
+}
+function clearHTML(){
+  const r=sess.ok/sess.list.length,win=r>=.6,stars=r>=.9?3:r>=.75?2:1;
+  return `<div class="qonly qclear ${win?'win':'lose'}"><div class="big">${win?'STAGE CLEAR':'撤退…'}</div><div class="sm">${win?`${sess.mon[1]}を倒した！`:`${sess.mon[1]}は まだ立っている…`}</div>
+  <img src="/quest/${sess.mon[0]}.webp" alt="" class="${win?'down':''}">${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div><div class="sm mut">正答率90%以上で★3</div>`:'<div class="sm mut">正答率6割で撃破。間違えた問題は明日の復習に出てくる。</div>'}
+  <div class="rw2"><span>✨ 経験値 EXP</span><b>+${sess.ok*10}</b></div></div>`;
+}
+
 /* ========= 講義 ========= */
 $('#lessons').innerHTML=L.map((l,i)=>`<details class="card lesson"${i===0?' open':''}><summary>${i+1}. ${esc(l[0])}</summary>${l[1]}</details>`).join('');
 
@@ -171,11 +213,11 @@ $('#qmenu').addEventListener('click',e=>{
 function renderQ(){
   const el=$('#qplay');
   if(sess.i>=sess.list.length){
-    el.innerHTML=`<h2>おつかれさま</h2><div class="stats"><div><b>${sess.list.length}</b><span class="sm mut">解いた</span></div><div><b style="color:var(--ok)">${sess.ok}</b><span class="sm mut">正解</span></div><div><b style="color:var(--ng)">${sess.ng}</b><span class="sm mut">不正解</span></div></div>
+    el.innerHTML=`${clearHTML()}<h2 class="qhide">おつかれさま</h2><div class="stats"><div><b>${sess.list.length}</b><span class="sm mut">解いた</span></div><div><b style="color:var(--ok)">${sess.ok}</b><span class="sm mut">正解</span></div><div><b style="color:var(--ng)">${sess.ng}</b><span class="sm mut">不正解</span></div></div>
     <p class="mut">間違えた問題は明日の「今日の復習」に出てくる。</p>
     <div class="row">${sess.again?'<button class="btn" id="qagain">もう1セット</button>':''}<button id="qback">メニューに戻る</button></div>`;return}
   const q=sess.list[sess.i];
-  el.innerHTML=`<div class="sess" style="margin-top:18px"><span class="sm mut">${sess.i+1} / ${sess.list.length}</span><div class="bar"><i style="width:${sess.i/sess.list.length*100}%"></i></div></div>
+  el.innerHTML=`${battleHTML()}<div class="sess" style="margin-top:18px"><span class="sm mut">${sess.i+1} / ${sess.list.length}</span><div class="bar"><i style="width:${sess.i/sess.list.length*100}%"></i></div></div>
   <div class="card qcard"><div class="sm mut">${SUB[q[1]]}・${esc(q[2])}</div><p class="q">${esc(q[3])}</p></div>
   <div class="ox"><button data-a="1" aria-label="正しい">○</button><button data-a="0" aria-label="誤り">×</button></div><div id="qres"></div>
   <div class="row" style="margin-top:16px"><button id="qback">中断する</button></div>`;
@@ -184,7 +226,7 @@ $('#qplay').addEventListener('click',async e=>{
   if(e.target.closest('#qback')){sess=null;$('#qplay').hidden=true;$('#qmenu').hidden=false;renderQMenu();renderHome();return}
   if(e.target.closest('#qagain')){const l=sess.again();if(l.length)startQuiz(l,sess.again);return}
   const a=e.target.closest('[data-a]'),q=sess&&sess.list[sess.i];
-  if(a&&sess.ans===null){const ok=+a.dataset.a===q[4];sess.ans=ok;ok?sess.ok++:sess.ng++;grade(q[0],ok);
+  if(a&&sess.ans===null){const ok=+a.dataset.a===q[4];sess.ans=ok;ok?sess.ok++:sess.ng++;grade(q[0],ok);{const bt=document.querySelector('.qbattle');if(bt)bt.outerHTML=battleHTML()}
     document.querySelectorAll('.ox button').forEach(b=>{b.disabled=true;if(+b.dataset.a===q[4])b.style.borderColor='var(--ok)'});
     $('#qres').innerHTML=`<div class="card soft expl"><div class="verdict ${ok?'v-ok':'v-ng'}">${ok?'正解':'不正解'}　答えは${q[4]?'○':'×'}</div><p style="margin:4px 0">${esc(q[5])}</p><span class="ref">${esc(q[6])}</span></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="qnext">次へ</button>${aiOn?'<button id="qai">AIにくわしく聞く</button>':''}</div><div id="qaiout"></div>`;
@@ -344,7 +386,7 @@ function renderMock(){
 function renderMmenu(){
   const hist=(S.mock||[]).slice(-5).reverse();
   const pcts=(S.mock||[]).map(x=>x.ok/x.tot);
-  $('#mmenu').innerHTML=`<h2>模擬試験（5肢択一）</h2>
+  $('#mmenu').innerHTML=`<div class="qonly card qboss"><img src="/quest/dragon.webp" alt="塔の守護者"><div><b>合格の塔 最上階の守護者</b><div class="sm mut">模試で6割以上とれば撃破。本番と同じ形式で挑め！</div></div></div><h2>模擬試験（5肢択一）</h2>
   <p class="mut sm" style="margin-top:-6px">本試験と同じ形式で、時間を測って解く。終わると採点と科目別の弱点が出て、間違えた問題の肢は明日の復習に回る。</p>
   ${MP.map(p=>`<button class="card mpre" data-mp="${p.k}"><div class="row"><b>${p.n}</b><b style="color:var(--acc)">${p.q}問・${p.m}分</b></div><div class="sm mut" style="margin-top:4px">${p.d}</div></button>`).join('')}
   <h3 style="margin-top:20px">科目別ミニ模試（10問・30分）</h3>
@@ -373,7 +415,7 @@ function renderMplay(){
 function renderMres(){
   const r=cur.res,pct=Math.round(r.ok/r.tot*100),need=Math.ceil(r.tot*.6),pass=r.ok>=need;
   const ord=MORDER.filter(k=>r.by[k]);
-  $('#mplay').innerHTML=`<h2 style="margin-top:18px">${cur.cfg.n}の結果</h2>
+  $('#mplay').innerHTML=`<div class="qonly qclear ${pass?'win':'lose'}"><div class="big">${pass?'VICTORY':'DEFEAT'}</div><div class="sm">${pass?'塔の守護者を撃破した！':'塔の守護者に はね返された…'}</div><img src="/quest/dragon.webp" alt="" class="${pass?'down':''}"></div><h2 style="margin-top:18px">${cur.cfg.n}の結果</h2>
   <div class="card"><div class="bigscore"><b>${r.ok}</b><span>/ ${r.tot}問</span><em>${pct}%</em></div>
   <p style="margin:8px 0 0"><b style="color:var(${pass?'--ok':'--ng'})">${pass?'6割に届いた。':`6割まであと${need-r.ok}問。`}</b>　本試験の合格は総得点の6割（180/300点）と、科目ごとの基準点の両方が必要。これは択一だけの目安。</p>
   <div class="sm mut" style="margin-top:6px">かかった時間 ${r.used}分 / 制限 ${cur.cfg.m}分</div></div>
@@ -469,6 +511,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 
 /* ========= デザイン切り替え ========= */
 const SKINS={
+  quest:{n:'クエスト',d:'行政書士クエスト〜合格の塔〜。塔を登り、敵を倒しながら合格を目指すRPG風',tc:'#120f0c',pv:['#17130f','url(/quest/title.webp) center 18%/cover','transparent','#221c17','#e8912a','#f2a33a','linear-gradient(#f6b552,#e8892a)','#2a1a08','DotGothic16','4px']},
   smart:{n:'スマート',d:'白×青のカード型。問題集アプリの定番スタイルで、いちばん見やすい',tc:'#ffffff',pv:['#f3f5f9','linear-gradient(135deg,#1d4ed8,#60a5fa)','#fff','#fff','transparent','#2563eb','#2563eb','#fff','"Zen Kaku Gothic New"','10px']},
   pop:{n:'ポップ',d:'ゲーム感覚。立体ボタンと連続記録で、毎日続けたくなる',tc:'#58cc02',pv:['#ffffff','#58cc02','#fff','#fff','#e5e5e5','#58cc02','#58cc02','#fff','"M PLUS Rounded 1c"','12px']},
   night:{n:'ナイト',d:'黒×グラデーション。夜の勉強でも目が疲れにくい',tc:'#0a0c11',pv:['#0a0c11','#131720','#a99cff','#131720','#222838','linear-gradient(90deg,#8b7bff,#2dd4bf)','linear-gradient(135deg,#8b7bff,#2dd4bf)','#fff','Outfit','10px']},

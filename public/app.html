@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho:wght@600;800&family=Outfit:wght@300;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho:wght@600;800&family=Outfit:wght@300;600;700&family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('gyosei-skin')||'smart'}catch(e){document.documentElement.dataset.skin='smart'}</script>
 <link rel="stylesheet" href="/skins.css">
 <style>
@@ -85,6 +85,13 @@ nav.tabs a[aria-current]{color:var(--acc)}
 <main class="wrap">
 
 <section class="view" id="v-home">
+  <div class="qonly qbanner"><img src="/quest/title.webp" alt="行政書士 〜合格の塔〜" width="720" height="997"></div>
+  <div class="qonly qstat" id="qstat"></div>
+  <div class="qonly card qtower" id="qtower"></div>
+  <div class="qonly qparty" id="qparty"></div>
+  <div class="qonly card" id="qquests"></div>
+  <button class="qonly btn qgo" id="qgo">⚔ ダンジョンへ潜る</button>
+  <h2 class="qonly">冒険メニュー</h2>
   <div class="card" id="goalcard"></div>
   <div class="tonly card" id="strows"></div>
   <div class="tonly" id="qswrap"><h2>クイックスタート</h2><div id="qs"></div></div>
@@ -200,7 +207,7 @@ mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padd
 .sess{display:flex;gap:8px;align-items:center}.sess .bar{flex:1}
 </style>
 <style>
-.tonly{display:none}
+.tonly,.qonly{display:none}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .quick a{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--card,var(--bg));border:1px solid var(--line)}
 .quick .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);flex:none}
