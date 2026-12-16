@@ -33,6 +33,8 @@ export async function PUT(req) {
     ok: body && typeof body.ok === 'object' ? body.ok : {},
     goal: Number.isFinite(body && body.goal) ? Math.max(5, Math.min(200, body.goal)) : 30,
     gt: Number.isFinite(body && body.gt) ? body.gt : 0,
+    exam: body && /^\d{4}-\d{2}-\d{2}$/.test(String(body.exam || '')) ? String(body.exam) : '',
+    examT: Number.isFinite(body && body.examT) ? body.examT : 0,
     mp: (() => {
       const o = {};
       const src = body && body.mp && typeof body.mp === 'object' ? body.mp : {};
@@ -57,7 +59,7 @@ export async function PUT(req) {
     mock: Array.isArray(body && body.mock)
       ? body.mock.slice(-30).filter((x) => x && typeof x === 'object').map((x) => ({
           t: Number(x.t) || 0, n: String(x.n || '').slice(0, 30),
-          ok: Number(x.ok) || 0, tot: Number(x.tot) || 0, min: Number(x.min) || 0,
+          ok: Number(x.ok) || 0, tot: Number(x.tot) || 0, min: Number(x.min) || 0, d: Number(x.d) || 0,
         }))
       : [],
   };

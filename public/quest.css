@@ -1,4 +1,4 @@
-/* 行政書士クエスト（黒茶×金のRPG風） */
+/* 漢検クエスト（黒茶×金のRPG風） */
 :root[data-skin=quest]{color-scheme:dark;--bg:#17130f;--card:#221c17;--ink:#efe6d6;--mut:#a8998a;--line:#3a3027;--soft:#2b241d;--acc:#f2a33a;--accbg:#e8912a;--ok:#6cc070;--ng:#e8643f;--s-perfect:#6aa8ff;--s-ok:#6cc070;--s-unsure:#f2c14e;--s-redo:#e8643f;--s-new:#4a4038}
 :root[data-skin=quest] body{font-family:"DotGothic16","Zen Kaku Gothic New",sans-serif;font-weight:400;letter-spacing:.02em;background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:22px 22px}
 :root[data-skin=quest] h1,:root[data-skin=quest] h2,:root[data-skin=quest] h3,:root[data-skin=quest] b,:root[data-skin=quest] .verdict{font-weight:400}
@@ -160,3 +160,12 @@
 :root[data-skin=quest] .stg.clr button{background:#2e2620;color:var(--ink);box-shadow:none;border:1px solid #6b5b4b}
 :root[data-skin=quest] .stg.lock{opacity:.5}:root[data-skin=quest] .stg.lock img{filter:grayscale(1) brightness(.5)}
 :root[data-skin=quest] .stg .lk{font-size:20px;padding:0 14px}
+
+/* 漢検クエスト：タイトル文字 */
+:root[data-skin=quest] .qlogo{text-align:center;margin:0 0 -22px;position:relative;z-index:1}
+:root[data-skin=quest] .qlogo b{display:block;font-family:"DotGothic16","Zen Kaku Gothic New",sans-serif;font-size:clamp(34px,11vw,52px);line-height:1.15;color:#ffd666;letter-spacing:.04em;-webkit-text-stroke:2px #5a3412;paint-order:stroke fill;text-shadow:0 3px 0 #5a3412,0 8px 18px rgba(0,0,0,.6)}
+:root[data-skin=quest] .qlogo span{display:inline-block;margin-top:6px;padding:2px 18px;font-weight:900;font-size:15px;color:#3d2410;background:linear-gradient(#f6e2a8,#d9b565);border-radius:6px;box-shadow:0 2px 0 #5a3412}
+.tin input.rt{background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+/* 漢字の形をまちがえて覚えないよう、学習対象の漢字は教科書風のフォントで出す */
+:root[data-skin=quest] .qcard .q,:root[data-skin=quest] .opt span,:root[data-skin=quest] .tin input,:root[data-skin=quest] .kbig,:root[data-skin=quest] .kbig2,:root[data-skin=quest] .kgrid button,:root[data-skin=quest] .verdict,:root[data-skin=quest] .expl p,:root[data-skin=quest] .flip,:root[data-skin=quest] .kdet,:root[data-skin=quest] .rv p,:root[data-skin=quest] .hl{font-family:"Klee One","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-weight:600;letter-spacing:.03em}
+:root[data-skin=quest] .qcard .q{font-weight:600}

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>行政書士クエスト</title>
+<title>漢検クエスト</title>
 <meta name="theme-color" content="#120f0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="行政書士クエスト">
+<meta name="apple-mobile-web-app-title" content="漢検クエスト">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=DotGothic16&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/quest.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17181c,#f1f0ee);--mut:light-dark(#62656d,#a6a7ad);--line:light-dark(#e6e4e0,#2b2b30);--soft:light-dark(#f6f4f1,#1c1c20);--acc:light-dark(#c8341f,#ff6a50);--accbg:light-dark(#c8341f,#8f2414);--ok:light-dark(#1f7a4d,#5fd39a);--ng:light-dark(#c8341f,#ff7a63)}
@@ -46,9 +46,9 @@ body:not([data-view=home]) header{padding-bottom:12px}
 </style>
 <header><div class="wrap">
   <div class="top">
-    <div><h1><span class="logo" aria-hidden="true">行</span>行政書士クエスト</h1><div id="sync">読み込み中…</div></div>
+    <div><h1><span class="logo" aria-hidden="true">漢</span>漢検クエスト</h1><div id="sync">読み込み中…</div></div>
   </div>
-  <div class="cd"><div class="cdl">本試験まであと</div><div class="num" id="days">—</div><span class="cdd">2027年11月14日（日）</span><small class="cdn">※例年11月第2日曜。正式日程は試験研究センターの発表で確認</small></div>
+  <div class="cd"><div class="cdl">漢検4級の試験まであと</div><div class="num" id="days">—</div><span class="cdd" id="examdate">—</span><small class="cdn">※最初は2027年2月14日（第3回・個人受検）にしてある。申込の締切や日程は漢検の公式サイトで確認</small></div>
 </div></header>
 
 <style>
@@ -80,12 +80,13 @@ nav.tabs a[aria-current]{color:var(--acc)}
 <main class="wrap">
 
 <section class="view" id="v-home">
-  <div class="qonly qbanner"><img src="/quest/title.webp" alt="行政書士 〜合格の塔〜" width="760" height="776"></div>
+  <div class="qonly qbanner"><div class="qlogo"><b>漢検クエスト</b><span>〜 合格の塔 〜　4級</span></div><img src="/quest/title.webp" alt="" width="760" height="404"></div>
   <div class="qonly qstat" id="qstat"></div>
   <div class="qonly card qtower" id="qtower"></div>
   <div class="qonly qparty" id="qparty"></div>
   <div class="qonly card" id="qquests"></div>
   <button class="qonly btn qgo" id="qgo">⚔ ダンジョンへ潜る</button>
+  <div class="card soft" id="examcard"><div class="row" style="justify-content:space-between"><div><div class="sm mut">受検する日</div><b id="examdate2">—</b></div><label class="sm mut">変更 <input type="date" id="examin" aria-label="受検する日"></label></div><div class="sm mut" style="margin-top:6px">最初は2027年2月14日（第3回・個人受検）にしてある。申込の締切や日程は漢検の公式サイトで確認すること。</div></div>
   <div class="card" id="goalcard"></div>
   <h2 class="qonly">冒険メニュー</h2>
   <div class="quick" id="quick"></div>
@@ -99,28 +100,28 @@ nav.tabs a[aria-current]{color:var(--acc)}
       <button class="btn" id="timer">タイマー開始</button>
       <button data-add="15">+15分</button><button data-add="30">+30分</button><button data-add="60">+60分</button>
     </div>
-    <p class="mut sm" style="margin:8px 0 0">目標は合計900時間（1日平均2.5時間）。テキストや講座で勉強した時間もここに足していく。</p>
+    <p class="mut sm" style="margin:8px 0 0">目標は合計40時間（1日30〜45分を2か月）。紙のドリルや過去問で勉強した時間もここに足していく。</p>
   </div>
   <h2>理解度の内訳</h2>
   <div class="card" id="overall"></div>
   <h2>科目別</h2>
-  <p class="mut sm" style="margin-top:-6px">配点が大きい行政法・民法で全体の6割強。ここを優先する。</p>
+  <p class="mut sm" style="margin-top:-6px">200点満点のうち、書き取りが40点、読みが30点。ここから固めるのが近道。</p>
   <div class="card" id="subj"></div>
-  <h2>1年のロードマップ</h2>
+  <h2>試験日までのロードマップ</h2>
   <div id="road"></div>
   <div id="synccard"></div>
 </section>
 
 <section class="view" id="v-learn">
-  <h2>入門講義</h2>
-  <p class="mut">まったくの初学者向け。最初にここを順に読んでから、一問一答に進む。</p>
+  <h2>漢検4級ガイド</h2>
+  <p class="mut">試験の形式と、各分野のコツ。最初にさっと読んでから、マップに進む。</p>
   <div id="lessons"></div>
 </section>
 
 <section class="view" id="v-quiz">
   <div id="qmenu">
-    <h2>一問一答（○×）</h2>
-    <p class="mut sm" style="margin-top:-6px">正解すると出題間隔が 1→3→7→14→30→60日 と伸びる。間違えると翌日にまた出る。</p>
+    <h2>分野別ドリル</h2>
+    <p class="mut sm" style="margin-top:-6px">読みと書き取りは入力、そのほかは4択。正解すると出題間隔が 1→3→7→14→30→60日 と伸びる。間違えると翌日にまた出る。</p>
     <div class="chips" id="qchips"></div>
     <div id="qunits"></div>
     <div id="qmodes"></div>
@@ -130,11 +131,11 @@ nav.tabs a[aria-current]{color:var(--acc)}
 
 <section class="view" id="v-cards">
   <div id="cmenu">
-    <h2>暗記</h2>
+    <h2>漢字カード</h2>
     <div class="chips" id="ctypes"></div>
     <p class="mut sm" id="chelp" style="margin-top:-2px"></p>
     <div id="cmodes"></div>
-    <h3 style="margin-top:20px">まとめ一覧</h3>
+    <h3 style="margin-top:20px">配当漢字316字の一覧</h3>
     <div id="clist"></div>
   </div>
   <div id="cplay" hidden></div>
@@ -149,14 +150,6 @@ nav.tabs a[aria-current]{color:var(--acc)}
 
 <section class="view" id="v-pet"></section>
 
-<section class="view" id="v-write">
-  <div id="wmenu">
-    <h2>記述式（40字）</h2>
-    <p class="mut sm" style="margin-top:-6px">本試験は1問20点×3問。問われたことに、決まった用語で、40字前後で答える練習。</p>
-    <div id="wlist"></div>
-  </div>
-  <div id="wplay" hidden></div>
-</section>
 
 </main>
 
@@ -248,6 +241,22 @@ mark{background:color-mix(in srgb,var(--acc) 18%,transparent);color:inherit;padd
 #qnext{flex:1 1 100%;min-height:56px;font-size:17px}#qai{flex:1 1 auto}
 .ox button:disabled{opacity:.4}.ox button:disabled[style*=border-color]{opacity:1}
 #subj .srow:first-child{margin-top:0}#subj .srow:last-child{margin-bottom:0} 
+</style>
+<style>
+.hl{border-bottom:3px double var(--acc);font-weight:900;padding:0 2px}
+.tin input{width:100%;min-height:58px;font:inherit;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);color:var(--ink)}
+.tin input:focus{outline:3px solid var(--acc);outline-offset:2px}
+.tin input.rt{border-color:var(--ok)}.tin input.wr{border-color:var(--ng)}
+#qskip{min-height:52px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0 4px}
+.kgrid button{min-height:46px;padding:0;font-size:22px;font-weight:700;border-radius:8px}
+.kdet{display:flex;gap:16px;align-items:center}.kbig{font-size:64px;line-height:1;font-weight:900;color:var(--acc)}
+.kbig2{font-size:84px;line-height:1.1;font-weight:900;margin:8px 0}
+.padwrap{position:relative;margin:14px auto 6px;width:min(100%,300px)}
+.padwrap canvas{display:block;width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:12px;touch-action:none;color:var(--ink);background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,var(--soft)}
+.padwrap button{position:absolute;right:6px;bottom:6px;min-height:36px;padding:2px 12px}
+.mbar+.tin{margin-top:8px}
+.card input[type=date]{font:inherit;font-size:15px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px;min-height:40px}
 </style>
 <script src="/data.js" defer></script>
 <script src="/data-more.js" defer></script>
